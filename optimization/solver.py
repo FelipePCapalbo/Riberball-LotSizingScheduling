@@ -27,6 +27,7 @@ def solve_stage(problem, str_solver_name, float_time_limit, float_absolute_gap, 
 
         if str_solver_name.upper() == 'HIGHS':
             highs_model = highspy.Highs()
+            highspy.Highs.resetGlobalScheduler(True)
             if str_log_file:
                 highs_model.setOptionValue('log_to_console', False)
                 highs_model.setOptionValue('log_file', str_log_file)
