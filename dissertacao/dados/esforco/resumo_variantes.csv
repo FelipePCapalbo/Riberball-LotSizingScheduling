@@ -1,0 +1,7 @@
+nivel;variante;execucoes;otimos;no_limite;segundos_media_geometrica;razao_tempo;nos_media_geometrica;melhor_solucao;pior_em_prioridade;gap_primal_medio
+semanal;formulacao;149;27;122;126.078;1;42389.6;123;13;0.0147843
+semanal;rf_tempo;149;1;86;53.4563;0.428526;19315.2;8;30;0.0246578
+semanal;rf_maquina;149;1;112;108.151;0.858926;68467.8;54;11;0.0160982
+diario;formulacao;149;135;14;7.7154;1;4.88535;nan;nan;nan
+diario;rf_tempo;149;107;19;14.5623;1.78561;11.0654;nan;nan;nan
+diario;rf_maquina;149;92;16;14.1419;1.73737;6.54176;nan;nan;nan

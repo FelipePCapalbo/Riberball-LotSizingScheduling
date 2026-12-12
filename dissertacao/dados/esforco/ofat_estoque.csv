@@ -1,3 +1,8 @@
-nivel;base;semanal_work;semanal_segundos;semanal_gap;semanal_limite;diario_work;diario_segundos;diario_gap;diario_limite
-0;0;46.152;29.2409;0.233683;46.152;12.2059;15.9947;0.312496;12.2059
-1;1;79.7438;30.7232;0.0128761;79.7438;1.14844;3.91919;7.95309e-16;nan
+nivel;base;semanal_segundos;semanal_nos;semanal_gap;semanal_limite;semanal_no_limite;semanal_execucoes;diario_segundos;diario_nos;diario_gap;diario_limite;diario_no_limite;diario_execucoes
+0;0;299.38;67109;0.361961;299.38;1;1;601.038;1411;0.193936;601.038;1;1
+0.25;0;299.254;25813;0.0223874;299.254;1;1;601.571;1078;0.576875;601.571;1;1
+0.5;0;299.524;68433;0.0215232;299.524;1;1;8.10304;2;9.92285e-06;nan;0;1
+1;1;299.632;184225;0.0122229;299.632;1;1;6.21591;1;5.30452e-16;nan;0;1
+1.5;0;299.51;91250;0.00136083;299.51;1;1;6.41351;1;0;nan;0;1
+2;0;299.535;212450;0.00458503;299.535;1;1;6.86865;1;3.76531e-10;nan;0;1
+3;0;0.363664;4;0;nan;0;1;6.06272;1;0;nan;0;1
