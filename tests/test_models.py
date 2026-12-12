@@ -843,7 +843,7 @@ print('\n== modelo monolitico: tamanho, viabilidade, sequencia e avaliacao comum
 dict_monolithic_settings = dict(load_settings())
 dict_monolithic_settings.update({'start_week': '2024-01-01', 'frozen_weeks': 1, 'shifts_per_day': 3,
                                  'hours_per_shift': 8, 'working_days_per_week': 6, 'warehouse_capacity_kg': None,
-                                 'annual_holding_rate': 0.25, 'daily_solver_name': 'GUROBI', 'threads': 1,
+                                 'annual_holding_rate': 0.25, 'daily_solver_name': 'HIGHS', 'threads': 1,
                                  'solver_seed': 0, 'solver_log_file': None,
                                  'monolithic_max_nonzeros': DEFAULT_SETTINGS['monolithic_max_nonzeros']})
 
@@ -867,7 +867,7 @@ for str_file, int_weeks, int_limit in [('instance_micro_P2_M3_T8.xlsx', 8, 30),
             or dict_first_report['constraints'] != dict_analytic['constraints']
             or dict_first_report['nonzeros'] != dict_analytic['nonzeros']):
         bool_same_size = False
-    check(bool_same_size, f"{str_file}: contagem analitica = modelo montado = Gurobi "
+    check(bool_same_size, f"{str_file}: contagem analitica = modelo montado = HiGHS "
                           f"({dict_analytic['binaries']} binarias, {dict_analytic['nonzeros']} nao zeros)")
 
     dict_settings['monolithic_max_nonzeros'] = dict_analytic['nonzeros'] - 1

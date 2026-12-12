@@ -20,7 +20,7 @@ optimization/
     daily_model.py   — MILP por turno (GLSP: microperíodos = posições dentro do turno)
     planner.py       — orquestra as duas etapas
     monolithic_model.py — MILP monolítico do horizonte inteiro, técnicas de resolução e avaliação comum
-    solver.py        — resolve o problema PuLP com Gurobi ou OR-Tools; travas lexicográficas, relax-and-fix e cascata
+    solver.py        — resolve o problema PuLP com HiGHS ou OR-Tools (SCIP); travas lexicográficas, relax-and-fix e cascata
 processing/
     database.py   — esquema e conexão do banco SQLite (database/riberball.sqlite)
     data.py       — leitura do Excel e do banco para o dict de instância
@@ -246,7 +246,7 @@ $\sum m_i g_{iw}$; (4) custo $\sum c_j \tau^F z + \sum c_j \tau^C T + \sum c_j e
 ### Guarda de tamanho
 
 Antes de montar, binárias, contínuas, restrições e não zeros são contados analiticamente (iguais ao modelo
-montado e ao lido pelo Gurobi; verificado em `tests/test_models.py`). Se os não zeros passam de
+montado e ao lido pelo HiGHS; verificado em `tests/test_models.py`). Se os não zeros passam de
 `monolithic_max_nonzeros` (padrão 30 milhões) ou a memória estimada passa de um terço da RAM da máquina, o modelo não
 é montado: `status = 'NaoMontavel'`, com a contagem em `size['analytic']`.
 
@@ -274,8 +274,8 @@ por etapa nos parâmetros de execução (`weekly_solver_name`, `daily_solver_nam
 
 | Valor | Motor | Observação |
 |---|---|---|
-| `ORTOOLS` | SCIP embutido no OR-Tools | padrão; gratuito, single-thread, ignora `threads` |
-| `GUROBI` | Gurobi via `gurobipy` | exige licença para modelos acima do limite da licença restrita do pacote; respeita `threads` |
+| `ORTOOLS` | SCIP embutido no OR-Tools | código aberto; single-thread, ignora `threads` e a semente |
+| `HIGHS` | HiGHS via `highspy` | código aberto; respeita `threads` e a semente; informa nós e iterações |
 
 O status vem do próprio motor: `Optimal` (ótimo provado), `Feasible` (solução inteira encontrada
 sem prova de otimalidade), `Infeasible` ou `Not Solved`. `hit_time_limit` nos KPIs indica que a
@@ -370,9 +370,31 @@ python scripts/computational_experiments_analysis.py [--maquina <rotulo>]
 | `warm_start` | `../Riberball-wt-warm-start`: heurística construtiva de solução inicial |
 | `cascata` | `../Riberball-wt-cascata`: warm start sequencial por segmento de negócio |
 
+A bateria de arquitetura compara o planejamento hierárquico com o modelo monolítico (worktree
+`../Riberball-wt-monolitico`, um MILP só, por turno e posição de cor, sobre todo o horizonte), cada um sob as mesmas
+técnicas, nas cinco instâncias sintéticas e na série de horizonte do ajustado (1, 2, 4, 8 e 13 semanas):
+
+```bash
+python scripts/launch_experiments.py todas --bateria arquitetura --apos experimentos/esforco_computacional/disparos/<disparo>.json
+python scripts/launch_experiments.py monolitico_pura formulacao --bateria arquitetura --rapido
+```
+
+`--apos` deixa o disparo na fila: as ondas só começam quando todas as rodadas do disparo indicado terminam. As
+variantes monolíticas são `monolitico_<tecnica>`, com `pura`, `desagregado`, `rf_tempo`, `rf_maquina`, `rf_produto`,
+`preprocessamento`, `warm_start` e `cascata`.
+
+O teste de classes de variáveis (worktree `../Riberball-wt-classes-variaveis`) mede quanto binárias e contínuas
+pesam no tempo de solução, com 1 thread e 3 sementes: binárias relaxadas, frações de binárias livres com o resto
+fixado na solução base, binárias fixadas com o tamanho variando e `z` declarada binária. Grava `resultados.csv` e
+`regressao.csv` (elasticidade de cada classe):
+
+```bash
+python scripts/launch_experiments.py classes_variaveis --bateria classes --apos experimentos/esforco_computacional/disparos/<disparo>.json
+```
+
 O worktree que faltar é criado a partir da sua branch `exp/*`. As variantes de uma onda rodam em paralelo
-(`--paralelo`, padrão 3), cada uma com `--threads` do Gurobi (padrão 2). A comparação de tempo só vale entre rodadas
-da mesma máquina; as unidades de trabalho do Gurobi (`work`) são determinísticas e são a resposta principal.
+(`--paralelo`, padrão 3), cada uma com `--threads` do resolvedor (padrão 2). Os experimentos usam o HiGHS nos dois níveis. A comparação de tempo
+só vale entre rodadas da mesma máquina; o número de nós do *branch-and-bound* acompanha o tempo como medida de esforço.
 
 Cada disparo cria uma pasta por variante:
 
@@ -384,7 +406,7 @@ experimentos/esforco_computacional/
         ambiente.json                           máquina, CPU, memória, sistema, pacotes, branch, commit, limites
         plano.json                              cópia do plano usado
         execucoes/<id>.json                     registro completo de cada execução
-        logs/<id>.log                           log do Gurobi
+        logs/<id>.log                           log do resolvedor
         resultados.csv                          uma linha por execução, refeito a cada execução
         bateria.log                             progresso
         saida.out                               saída do processo
@@ -395,7 +417,7 @@ O rótulo da máquina é o hostname, ou `EXPERIMENT_MACHINE_LABEL` se definido. 
 de cada fator com 30 s por nível, numa pasta com sufixo `_rapido` que fica fora do git. A bateria parte de
 `data/input_asis_ajustado.xlsx` e varia um fator por vez (máquinas, balões, cores por balão, flexibilidade, demanda,
 estoque inicial, capacidade, tempos de setup, máquinas de duas cores, horizonte e semanas congeladas), mais três
-grades 4×4 de pares de fatores, com os limites da operação (300 s no semanal, 600 s no diário). Uma execução que já
+grades 4×4 de pares de fatores, com os limites da operação (600 s no semanal, 300 s no diário). Uma execução que já
 tem JSON é pulada na retomada. A análise usa, por variante, a rodada mais recente e escreve os CSVs dos gráficos em
 `dissertacao/dados/esforco/`.
 
@@ -404,8 +426,8 @@ tem JSON é pulada na retomada. A análise usa, por variante, a rodada mais rece
 Backend (prepara o ambiente, sobe o túnel e registra no Worker):
 
 ```bash
-./init.sh      # macOS / Linux
-init.bat       # Windows
+./app.sh       # macOS / Linux
+app.bat        # Windows
 ```
 
 Único pré-requisito na máquina: **Python 3.10 a 3.13, 64 bits**. No Windows, o instalador
@@ -502,7 +524,7 @@ Para rodar o backend sem túnel, defina `TUNNEL_ENABLED=false` em `backend/.env`
 
 | Estado | Significado |
 |---|---|
-| `disconnected` | nenhum lease ativo no Worker — rode `init.sh` na máquina do backend |
+| `disconnected` | nenhum lease ativo no Worker — rode `app.sh` na máquina do backend |
 | `starting` | backend registrado, mas o túnel ainda não responde: `/api/*` devolve 503 |
 | `connected` | o Worker já tem a URL pública e o túnel respondeu `/api/health` |
 

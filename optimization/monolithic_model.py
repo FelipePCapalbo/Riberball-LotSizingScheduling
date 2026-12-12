@@ -1450,7 +1450,7 @@ def run_monolithic_plan(dict_settings, dict_instance):
             list_stage_reports = []
             for int_stage in range(4):
                 dict_stage_report = {'stage': int_stage + 1, 'status': 'Optimal', 'objective': 0.0, 'bound': 0.0,
-                                     'gap': None, 'hit_time_limit': False, 'seconds': 0.0, 'work': None, 'nodes': None,
+                                     'gap': None, 'hit_time_limit': False, 'seconds': 0.0, 'nodes': None,
                                      'simplex_iterations': None, 'variables': 0, 'binaries': 0, 'integers': 0,
                                      'constraints': 0, 'nonzeros': 0, 'weeks': []}
                 for dict_report in list_week_reports:
@@ -1469,7 +1469,7 @@ def run_monolithic_plan(dict_settings, dict_instance):
                         if dict_report['hit_time_limit']:
                             dict_stage_report['hit_time_limit'] = True
                         dict_stage_report['seconds'] += dict_report['seconds']
-                        for str_key in ['work', 'nodes', 'simplex_iterations']:
+                        for str_key in ['nodes', 'simplex_iterations']:
                             if dict_report[str_key] is not None:
                                 if dict_stage_report[str_key] is None:
                                     dict_stage_report[str_key] = dict_report[str_key]
