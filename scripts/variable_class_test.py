@@ -33,7 +33,7 @@ SETTINGS_OVERRIDES = {
     'weekly_solver_name': 'GUROBI',
     'weekly_time_limit': 600,
     'daily_solver_name': 'GUROBI',
-    'daily_time_limit': 600,
+    'daily_time_limit': 300,
     'threads': 1,
     'solver_seed': 0,
 }
