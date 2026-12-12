@@ -19,7 +19,7 @@ optimization/
     weekly_model.py  — MILP semanal (CLSP em máquinas paralelas não relacionadas)
     daily_model.py   — MILP por turno (GLSP: microperíodos = posições dentro do turno)
     planner.py       — orquestra as duas etapas
-    solver.py        — resolve o problema PuLP com Gurobi ou OR-Tools
+    solver.py        — resolve o problema PuLP com HiGHS ou OR-Tools (SCIP)
 processing/
     database.py   — esquema e conexão do banco SQLite (database/riberball.sqlite)
     data.py       — leitura do Excel e do banco para o dict de instância
@@ -185,8 +185,8 @@ por etapa nos parâmetros de execução (`weekly_solver_name`, `daily_solver_nam
 
 | Valor | Motor | Observação |
 |---|---|---|
-| `ORTOOLS` | SCIP embutido no OR-Tools | padrão; gratuito, single-thread, ignora `threads` |
-| `GUROBI` | Gurobi via `gurobipy` | exige licença para modelos acima do limite da licença restrita do pacote; respeita `threads` |
+| `ORTOOLS` | SCIP embutido no OR-Tools | código aberto; single-thread, ignora `threads` e a semente |
+| `HIGHS` | HiGHS via `highspy` | código aberto; respeita `threads` e a semente; informa nós e iterações |
 
 O status vem do próprio motor: `Optimal` (ótimo provado), `Feasible` (solução inteira encontrada
 sem prova de otimalidade), `Infeasible` ou `Not Solved`. `hit_time_limit` nos KPIs indica que a
@@ -299,15 +299,15 @@ quanto cada classe pesa no esforço, nos dois níveis, em `pequeno`, `medio` e `
 sementes 0, 1 e 2: modelo como formulado, binárias relaxadas, 0 a 100% das binárias livres (o resto fixado na solução
 base), todas fixadas com o tamanho variando (e o horizonte de 4, 8 e 13 semanas no ajustado) e, no diário, `z` binária.
 Escreve `resultados.csv` (uma linha por configuração) e `regressao.csv` (elasticidades por MQO e correlação entre
-segundos e `work`):
+segundos e nós do *branch-and-bound*):
 
 ```bash
 python scripts/launch_experiments.py classes_variaveis --bateria classes --threads 1
 ```
 
 O worktree que faltar é criado a partir da sua branch `exp/*`. As variantes de uma onda rodam em paralelo
-(`--paralelo`, padrão 3), cada uma com `--threads` do Gurobi (padrão 2). A comparação de tempo só vale entre rodadas
-da mesma máquina; as unidades de trabalho do Gurobi (`work`) são determinísticas e são a resposta principal.
+(`--paralelo`, padrão 3), cada uma com `--threads` do resolvedor (padrão 2). Os experimentos usam o HiGHS nos dois níveis. A comparação de tempo
+só vale entre rodadas da mesma máquina; o número de nós do *branch-and-bound* acompanha o tempo como medida de esforço.
 
 Cada disparo cria uma pasta por variante:
 
@@ -319,7 +319,7 @@ experimentos/esforco_computacional/
         ambiente.json                           máquina, CPU, memória, sistema, pacotes, branch, commit, limites
         plano.json                              cópia do plano usado
         execucoes/<id>.json                     registro completo de cada execução
-        logs/<id>.log                           log do Gurobi
+        logs/<id>.log                           log do resolvedor
         resultados.csv                          uma linha por execução, refeito a cada execução
         bateria.log                             progresso
         saida.out                               saída do processo
@@ -330,7 +330,7 @@ O rótulo da máquina é o hostname, ou `EXPERIMENT_MACHINE_LABEL` se definido. 
 de cada fator com 30 s por nível, numa pasta com sufixo `_rapido` que fica fora do git. A bateria parte de
 `data/input_asis_ajustado.xlsx` e varia um fator por vez (máquinas, balões, cores por balão, flexibilidade, demanda,
 estoque inicial, capacidade, tempos de setup, máquinas de duas cores, horizonte e semanas congeladas), mais três
-grades 4×4 de pares de fatores, com os limites da operação (300 s no semanal, 600 s no diário). Uma execução que já
+grades 4×4 de pares de fatores, com os limites da operação (600 s no semanal, 300 s no diário). Uma execução que já
 tem JSON é pulada na retomada. A análise usa, por variante, a rodada mais recente e escreve os CSVs dos gráficos em
 `dissertacao/dados/esforco/`.
 
@@ -339,8 +339,8 @@ tem JSON é pulada na retomada. A análise usa, por variante, a rodada mais rece
 Backend (prepara o ambiente, sobe o túnel e registra no Worker):
 
 ```bash
-./init.sh      # macOS / Linux
-init.bat       # Windows
+./app.sh       # macOS / Linux
+app.bat        # Windows
 ```
 
 Único pré-requisito na máquina: **Python 3.10 a 3.13, 64 bits**. No Windows, o instalador
@@ -437,7 +437,7 @@ Para rodar o backend sem túnel, defina `TUNNEL_ENABLED=false` em `backend/.env`
 
 | Estado | Significado |
 |---|---|
-| `disconnected` | nenhum lease ativo no Worker — rode `init.sh` na máquina do backend |
+| `disconnected` | nenhum lease ativo no Worker — rode `app.sh` na máquina do backend |
 | `starting` | backend registrado, mas o túnel ainda não responde: `/api/*` devolve 503 |
 | `connected` | o Worker já tem a URL pública e o túnel respondeu `/api/health` |
 

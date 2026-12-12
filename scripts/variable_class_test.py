@@ -30,9 +30,9 @@ SETTINGS_OVERRIDES = {
     'working_days_per_week': 7,
     'warehouse_capacity_kg': None,
     'annual_holding_rate': 0.25,
-    'weekly_solver_name': 'GUROBI',
+    'weekly_solver_name': 'HIGHS',
     'weekly_time_limit': 600,
-    'daily_solver_name': 'GUROBI',
+    'daily_solver_name': 'HIGHS',
     'daily_time_limit': 300,
     'threads': 1,
     'solver_seed': 0,
@@ -54,8 +54,8 @@ SIZE_HORIZONS = [4, 8]
 FREE_SUBSET_SEED = 2026
 DAILY_BINARY_PREFIX = 'z_'
 METRICS = ['segundos', 'segundos_estagio1', 'segundos_solver', 'nos', 'nos_estagio1', 'iteracoes',
-           'iteracoes_estagio1', 'work', 'work_estagio1']
-REGRESSION_MEASURES = [['segundos', 'work'], ['segundos_estagio1', 'work_estagio1'], ['segundos_solver', 'work']]
+           'iteracoes_estagio1']
+REGRESSION_MEASURES = [['segundos', 'nos'], ['segundos_estagio1', 'nos_estagio1'], ['segundos_solver', 'nos']]
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--saida', default=DEFAULT_OUTPUT_ROOT)
@@ -270,7 +270,6 @@ for dict_run in list_runs:
                     dict_execution_metrics['segundos_solver'] += dict_report['solver_seconds']
                     dict_execution_metrics['nos'] += dict_report['nodes']
                     dict_execution_metrics['iteracoes'] += dict_report['simplex_iterations']
-                    dict_execution_metrics['work'] += dict_report['work']
                     if dict_report['gap'] is not None:
                         if float_max_gap is None or dict_report['gap'] > float_max_gap:
                             float_max_gap = dict_report['gap']
@@ -280,7 +279,6 @@ for dict_run in list_runs:
                 dict_execution_metrics['segundos_estagio1'] = dict_first_stage['seconds']
                 dict_execution_metrics['nos_estagio1'] = dict_first_stage['nodes']
                 dict_execution_metrics['iteracoes_estagio1'] = dict_first_stage['simplex_iterations']
-                dict_execution_metrics['work_estagio1'] = dict_first_stage['work']
                 for str_metric in METRICS:
                     dict_series[str_metric].append(dict_execution_metrics[str_metric])
                 if dict_configuration['execucoes_proprias']:
@@ -329,7 +327,7 @@ for dict_run in list_runs:
     for str_level in ['semanal', 'diario']:
         for list_measure in REGRESSION_MEASURES:
             str_seconds_metric = list_measure[0]
-            str_work_metric = list_measure[1]
+            str_effort_metric = list_measure[1]
             list_log_seconds = []
             list_log_free = []
             list_log_continuous = []
@@ -350,7 +348,7 @@ for dict_run in list_runs:
                                    'n_bateu_limite': int_hit_limit, 'r2': None, 'intercepto': None,
                                    'elasticidade_binarias_livres': None, 'elasticidade_continuas': None,
                                    'elasticidade_inteiras_gerais': None, 'inteiras_gerais_variam': bool_integers_vary,
-                                   'correlacao_log_segundos_log_work': None, 'n_correlacao': 0}
+                                   'correlacao_log_segundos_log_nos': None, 'n_correlacao': 0}
             if len(list_log_seconds) > len(list_regressors):
                 matrix_regressors = np.column_stack(list_regressors)
                 array_log_seconds = np.array(list_log_seconds)
@@ -365,15 +363,15 @@ for dict_run in list_runs:
                     dict_regression_row['elasticidade_inteiras_gerais'] = float(array_coefficients[3])
 
             list_correlation_seconds = []
-            list_correlation_work = []
+            list_correlation_effort = []
             for dict_execution_metrics in dict_level_executions[str_level]:
-                if dict_execution_metrics[str_seconds_metric] > 0.0 and dict_execution_metrics[str_work_metric] > 0.0:
+                if dict_execution_metrics[str_seconds_metric] > 0.0 and dict_execution_metrics[str_effort_metric] > 0.0:
                     list_correlation_seconds.append(np.log(dict_execution_metrics[str_seconds_metric]))
-                    list_correlation_work.append(np.log(dict_execution_metrics[str_work_metric]))
+                    list_correlation_effort.append(np.log(dict_execution_metrics[str_effort_metric]))
             dict_regression_row['n_correlacao'] = len(list_correlation_seconds)
             if len(list_correlation_seconds) > 2:
-                dict_regression_row['correlacao_log_segundos_log_work'] = float(
-                    np.corrcoef(list_correlation_seconds, list_correlation_work)[0, 1])
+                dict_regression_row['correlacao_log_segundos_log_nos'] = float(
+                    np.corrcoef(list_correlation_seconds, list_correlation_effort)[0, 1])
             list_regression_rows.append(dict_regression_row)
 
     if len(list_result_rows) > 0:

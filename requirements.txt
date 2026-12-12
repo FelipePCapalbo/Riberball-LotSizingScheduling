@@ -2,7 +2,7 @@ pandas
 openpyxl
 pulp<4
 ortools
-gurobipy
+highspy
 fastapi
 uvicorn
 httpx
