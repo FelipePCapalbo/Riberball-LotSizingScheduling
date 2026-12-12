@@ -141,7 +141,7 @@ export default function App() {
               setStatusText(`Backend registrado em ${status.machine_label}, aguardando o túnel ficar pronto...`);
               setStatusTone('warn');
             } else {
-              setStatusText('Nenhum backend conectado. Rode init.sh na máquina do backend.');
+              setStatusText('Nenhum backend conectado. Rode app.sh na máquina do backend.');
               setStatusTone('bad');
             }
           }
