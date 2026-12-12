@@ -61,6 +61,7 @@ def solve_lexicographic(problem, list_stage_expressions, str_solver_name, int_ti
 
             if str_solver_name.upper() == 'HIGHS':
                 highs_model = highspy.Highs()
+                highspy.Highs.resetGlobalScheduler(True)
                 if str_log_file:
                     highs_model.setOptionValue('log_to_console', False)
                     highs_model.setOptionValue('log_file', str_log_file)
