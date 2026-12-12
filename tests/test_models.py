@@ -838,12 +838,12 @@ check(float_short_two < float_short_one,
       f'com 1 h/turno, duas cores reduzem atraso + venda perdida de {float_short_one:,.0f} para {float_short_two:,.0f}')
 
 
-print('\n== cascata de segmentos: mesmos valores de estagio com e sem a cascata (Gurobi) ==')
+print('\n== cascata de segmentos: mesmos valores de estagio com e sem a cascata (HiGHS) ==')
 dict_cascade_base = load_settings()
 dict_cascade_base['start_week'] = '2024-01-01'
 dict_cascade_base['weeks_in_plan'] = 8
-dict_cascade_base['weekly_solver_name'] = 'GUROBI'
-dict_cascade_base['daily_solver_name'] = 'GUROBI'
+dict_cascade_base['weekly_solver_name'] = 'HIGHS'
+dict_cascade_base['daily_solver_name'] = 'HIGHS'
 dict_cascade_base['weekly_time_limit'] = 60
 dict_cascade_base['daily_time_limit'] = 20
 dict_cascade_base['threads'] = 2

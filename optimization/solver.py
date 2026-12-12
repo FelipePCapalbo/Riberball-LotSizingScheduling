@@ -2,7 +2,8 @@ import os
 import tempfile
 import time
 
-import gurobipy
+import highspy
+import numpy
 import pulp
 from ortools.linear_solver.python import model_builder
 
@@ -21,50 +22,74 @@ def solve_stage(problem, str_solver_name, float_time_limit, float_absolute_gap, 
         dict_values = {}
         float_objective = None
         float_bound = None
-        dict_effort = {'work': None, 'nodes': None, 'simplex_iterations': None, 'variables': None,
+        dict_effort = {'nodes': None, 'simplex_iterations': None, 'variables': None,
                        'binaries': None, 'integers': None, 'constraints': None, 'nonzeros': None}
 
-        if str_solver_name.upper() == 'GUROBI':
+        if str_solver_name.upper() == 'HIGHS':
+            highs_model = highspy.Highs()
             if str_log_file:
-                gurobi_environment = gurobipy.Env(params={'OutputFlag': 1, 'LogToConsole': 0,
-                                                          'LogFile': str_log_file})
+                highs_model.setOptionValue('log_to_console', False)
+                highs_model.setOptionValue('log_file', str_log_file)
             else:
-                gurobi_environment = gurobipy.Env(params={'OutputFlag': 0})
-            gurobi_model = gurobipy.read(str_mps_path, env=gurobi_environment)
-            gurobi_model.Params.TimeLimit = float_time_limit
-            gurobi_model.Params.Seed = int_seed
+                highs_model.setOptionValue('output_flag', False)
+            highs_model.readModel(str_mps_path)
+            highs_model.setOptionValue('time_limit', float(float_time_limit))
+            highs_model.setOptionValue('random_seed', int_seed)
             if int_threads:
-                gurobi_model.Params.Threads = int_threads
+                highs_model.setOptionValue('threads', int_threads)
             if float_absolute_gap is not None:
-                gurobi_model.Params.MIPGapAbs = float_absolute_gap
-            for gurobi_variable in gurobi_model.getVars():
-                if gurobi_variable.VarName in dict_start:
-                    gurobi_variable.Start = dict_start[gurobi_variable.VarName]
-            gurobi_model.optimize()
-            if gurobi_model.SolCount > 0:
-                for gurobi_variable in gurobi_model.getVars():
-                    dict_values[gurobi_variable.VarName] = gurobi_variable.X
-                float_objective = gurobi_model.ObjVal
-                float_bound = gurobi_model.ObjBound
-            if gurobi_model.Status == gurobipy.GRB.OPTIMAL:
+                highs_model.setOptionValue('mip_abs_gap', float_absolute_gap)
+            highs_lp = highs_model.getLp()
+            list_column_names = highs_lp.col_names_
+            if len(dict_start) > 0:
+                list_start_indices = []
+                list_start_values = []
+                for int_index in range(len(list_column_names)):
+                    if list_column_names[int_index] in dict_start:
+                        list_start_indices.append(int_index)
+                        list_start_values.append(dict_start[list_column_names[int_index]])
+                highs_model.setSolution(len(list_start_indices), numpy.array(list_start_indices, dtype=numpy.int32),
+                                        numpy.array(list_start_values, dtype=numpy.float64))
+            highs_model.run()
+            highs_status = highs_model.getModelStatus()
+            highs_info = highs_model.getInfo()
+            bool_has_solution = highs_info.primal_solution_status == highspy.SolutionStatus.kSolutionStatusFeasible
+            int_binaries = 0
+            int_general_integers = 0
+            list_integrality = highs_lp.integrality_
+            list_column_lower = highs_lp.col_lower_
+            list_column_upper = highs_lp.col_upper_
+            for int_index in range(len(list_integrality)):
+                if list_integrality[int_index] == highspy.HighsVarType.kInteger:
+                    if list_column_lower[int_index] == 0 and list_column_upper[int_index] == 1:
+                        int_binaries += 1
+                    else:
+                        int_general_integers += 1
+            if bool_has_solution:
+                list_column_values = highs_model.getSolution().col_value
+                for int_index in range(len(list_column_names)):
+                    dict_values[list_column_names[int_index]] = list_column_values[int_index]
+                float_objective = highs_info.objective_function_value
+                if int_binaries + int_general_integers > 0:
+                    float_bound = highs_info.mip_dual_bound
+                else:
+                    float_bound = highs_info.objective_function_value
+            if highs_status == highspy.HighsModelStatus.kOptimal:
                 str_status = 'Optimal'
-            elif gurobi_model.SolCount > 0:
+            elif bool_has_solution:
                 str_status = 'Feasible'
-            elif gurobi_model.Status == gurobipy.GRB.INFEASIBLE:
+            elif highs_status == highspy.HighsModelStatus.kInfeasible:
                 str_status = 'Infeasible'
             else:
                 str_status = 'Not Solved'
-            bool_hit_time_limit = gurobi_model.Status == gurobipy.GRB.TIME_LIMIT
-            dict_effort['work'] = gurobi_model.Work
-            dict_effort['nodes'] = gurobi_model.NodeCount
-            dict_effort['simplex_iterations'] = gurobi_model.IterCount
-            dict_effort['variables'] = gurobi_model.NumVars
-            dict_effort['binaries'] = gurobi_model.NumBinVars
-            dict_effort['integers'] = gurobi_model.NumIntVars
-            dict_effort['constraints'] = gurobi_model.NumConstrs
-            dict_effort['nonzeros'] = gurobi_model.NumNZs
-            gurobi_model.dispose()
-            gurobi_environment.dispose()
+            bool_hit_time_limit = highs_status == highspy.HighsModelStatus.kTimeLimit
+            dict_effort['nodes'] = highs_info.mip_node_count
+            dict_effort['simplex_iterations'] = highs_info.simplex_iteration_count
+            dict_effort['variables'] = highs_lp.num_col_
+            dict_effort['binaries'] = int_binaries
+            dict_effort['integers'] = int_binaries + int_general_integers
+            dict_effort['constraints'] = highs_lp.num_row_
+            dict_effort['nonzeros'] = len(highs_lp.a_matrix_.value_)
 
         else:
             ortools_model = model_builder.Model()
@@ -112,7 +137,6 @@ def solve_stage(problem, str_solver_name, float_time_limit, float_absolute_gap, 
         'gap': float_gap,
         'hit_time_limit': bool_hit_time_limit,
         'seconds': time.perf_counter() - float_started_at,
-        'work': dict_effort['work'],
         'nodes': dict_effort['nodes'],
         'simplex_iterations': dict_effort['simplex_iterations'],
         'variables': dict_effort['variables'],
@@ -171,7 +195,7 @@ def solve_lexicographic(problem, list_stage_expressions, list_stage_segments, st
                                                       float_absolute_gap, int_threads, int_seed, str_log_file)
                 else:
                     dict_segment_report = {'status': str_skip_status, 'objective': None, 'bound': None, 'gap': None,
-                                           'hit_time_limit': False, 'seconds': 0.0, 'work': None, 'nodes': None,
+                                           'hit_time_limit': False, 'seconds': 0.0, 'nodes': None,
                                            'simplex_iterations': None, 'variables': None, 'binaries': None,
                                            'integers': None, 'constraints': None, 'nonzeros': None}
                 dict_segment_report['segment'] = int_segment + 1
@@ -201,12 +225,10 @@ def solve_lexicographic(problem, list_stage_expressions, list_stage_segments, st
         if dict_exact_report['hit_time_limit']:
             bool_hit_time_limit = True
 
-        float_work = dict_exact_report['work']
         float_nodes = dict_exact_report['nodes']
         float_simplex_iterations = dict_exact_report['simplex_iterations']
         for dict_segment_report in list_segment_reports:
-            if dict_segment_report['work'] is not None:
-                float_work += dict_segment_report['work']
+            if dict_segment_report['nodes'] is not None and float_nodes is not None:
                 float_nodes += dict_segment_report['nodes']
                 float_simplex_iterations += dict_segment_report['simplex_iterations']
         list_stage_reports.append({
@@ -217,7 +239,6 @@ def solve_lexicographic(problem, list_stage_expressions, list_stage_segments, st
             'gap': dict_exact_report['gap'],
             'hit_time_limit': dict_exact_report['hit_time_limit'],
             'seconds': time.perf_counter() - float_stage_started_at,
-            'work': float_work,
             'nodes': float_nodes,
             'simplex_iterations': float_simplex_iterations,
             'variables': dict_exact_report['variables'],
