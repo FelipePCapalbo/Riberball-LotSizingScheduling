@@ -82,18 +82,21 @@ def solve_lexicographic(problem, list_stage_expressions, str_solver_name, int_ti
                     str_stage_status = 'Not Solved'
                 bool_stage_hit_time_limit = highs_status == highspy.HighsModelStatus.kTimeLimit
                 int_binaries = 0
-                int_integers = 0
-                for int_index in range(len(highs_lp.integrality_)):
-                    if highs_lp.integrality_[int_index] == highspy.HighsVarType.kInteger:
-                        if highs_lp.col_lower_[int_index] == 0 and highs_lp.col_upper_[int_index] == 1:
+                int_general_integers = 0
+                list_integrality = highs_lp.integrality_
+                list_column_lower = highs_lp.col_lower_
+                list_column_upper = highs_lp.col_upper_
+                for int_index in range(len(list_integrality)):
+                    if list_integrality[int_index] == highspy.HighsVarType.kInteger:
+                        if list_column_lower[int_index] == 0 and list_column_upper[int_index] == 1:
                             int_binaries += 1
                         else:
-                            int_integers += 1
+                            int_general_integers += 1
                 dict_effort['nodes'] = highs_info.mip_node_count
                 dict_effort['simplex_iterations'] = highs_info.simplex_iteration_count
                 dict_effort['variables'] = highs_lp.num_col_
                 dict_effort['binaries'] = int_binaries
-                dict_effort['integers'] = int_integers
+                dict_effort['integers'] = int_binaries + int_general_integers
                 dict_effort['constraints'] = highs_lp.num_row_
                 dict_effort['nonzeros'] = len(highs_lp.a_matrix_.value_)
 
