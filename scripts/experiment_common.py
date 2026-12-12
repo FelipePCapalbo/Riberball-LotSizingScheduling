@@ -13,9 +13,9 @@ ARCHITECTURE_SETTINGS = {
     'working_days_per_week': 7,
     'warehouse_capacity_kg': None,
     'annual_holding_rate': 0.25,
-    'weekly_solver_name': 'GUROBI',
+    'weekly_solver_name': 'HIGHS',
     'weekly_time_limit': 600,
-    'daily_solver_name': 'GUROBI',
+    'daily_solver_name': 'HIGHS',
     'daily_time_limit': 300,
     'solver_seed': 0,
 }
@@ -33,7 +33,7 @@ ARCHITECTURE_CASES = [
 ]
 ARCHITECTURE_QUICK_CASES = ['micro', 'pequeno', 'ajustado_h01']
 
-LEVEL_COLUMNS = ['status', 'segundos', 'work', 'nos', 'iteracoes', 'variaveis', 'binarias', 'restricoes',
+LEVEL_COLUMNS = ['status', 'segundos', 'nos', 'iteracoes', 'variaveis', 'binarias', 'restricoes',
                  'nao_zeros', 'gap_max', 'bateu_limite', 'objetivos', 'limitantes', 'gaps', 'custo_total']
 
 
@@ -50,7 +50,6 @@ def summarize_level(dict_result):
         dict_summary[str_column] = None
     dict_summary['status'] = dict_result['status']
     float_seconds = 0.0
-    float_work = 0.0
     float_nodes = 0.0
     float_iterations = 0.0
     float_max_gap = None
@@ -59,8 +58,7 @@ def summarize_level(dict_result):
     list_gaps = []
     for dict_report in dict_result['stage_reports']:
         float_seconds += dict_report['seconds']
-        if dict_report['work'] is not None:
-            float_work += dict_report['work']
+        if dict_report['nodes'] is not None:
             float_nodes += dict_report['nodes']
             float_iterations += dict_report['simplex_iterations']
         if dict_report['gap'] is not None:
@@ -76,7 +74,6 @@ def summarize_level(dict_result):
         dict_summary['restricoes'] = dict_first_report['constraints']
         dict_summary['nao_zeros'] = dict_first_report['nonzeros']
     dict_summary['segundos'] = float_seconds
-    dict_summary['work'] = float_work
     dict_summary['nos'] = float_nodes
     dict_summary['iteracoes'] = float_iterations
     dict_summary['gap_max'] = float_max_gap
@@ -111,7 +108,7 @@ def open_environment(str_environment_path, str_code_directory, str_variant, bool
                 if str_line.startswith('MemTotal'):
                     float_memory_gb = round(float(str_line.split()[1]) / 1024.0 / 1024.0, 1)
     dict_packages = {}
-    for str_package in ['numpy', 'pandas', 'pulp', 'ortools', 'gurobipy', 'numba']:
+    for str_package in ['numpy', 'pandas', 'pulp', 'ortools', 'highspy', 'numba']:
         dict_packages[str_package] = None
         for distribution in importlib.metadata.distributions():
             if distribution.metadata['Name'] is not None and distribution.metadata['Name'].lower() == str_package:

@@ -19,7 +19,7 @@ optimization/
     weekly_model.py  — MILP semanal (CLSP em máquinas paralelas não relacionadas)
     daily_model.py   — MILP por turno (GLSP: microperíodos = posições dentro do turno)
     planner.py       — orquestra as duas etapas
-    solver.py        — resolve o problema PuLP com Gurobi ou OR-Tools
+    solver.py        — resolve o problema PuLP com HiGHS ou OR-Tools (SCIP)
 processing/
     database.py   — esquema e conexão do banco SQLite (database/riberball.sqlite)
     data.py       — leitura do Excel e do banco para o dict de instância
@@ -185,8 +185,8 @@ por etapa nos parâmetros de execução (`weekly_solver_name`, `daily_solver_nam
 
 | Valor | Motor | Observação |
 |---|---|---|
-| `ORTOOLS` | SCIP embutido no OR-Tools | padrão; gratuito, single-thread, ignora `threads` |
-| `GUROBI` | Gurobi via `gurobipy` | exige licença para modelos acima do limite da licença restrita do pacote; respeita `threads` |
+| `ORTOOLS` | SCIP embutido no OR-Tools | código aberto; single-thread, ignora `threads` e a semente |
+| `HIGHS` | HiGHS via `highspy` | código aberto; respeita `threads` e a semente; informa nós e iterações |
 
 O status vem do próprio motor: `Optimal` (ótimo provado), `Feasible` (solução inteira encontrada
 sem prova de otimalidade), `Infeasible` ou `Not Solved`. `hit_time_limit` nos KPIs indica que a
@@ -304,8 +304,8 @@ python scripts/launch_experiments.py classes_variaveis --bateria classes --apos 
 ```
 
 O worktree que faltar é criado a partir da sua branch `exp/*`. As variantes de uma onda rodam em paralelo
-(`--paralelo`, padrão 3), cada uma com `--threads` do Gurobi (padrão 2). A comparação de tempo só vale entre rodadas
-da mesma máquina; as unidades de trabalho do Gurobi (`work`) são determinísticas e são a resposta principal.
+(`--paralelo`, padrão 3), cada uma com `--threads` do resolvedor (padrão 2). Os experimentos usam o HiGHS nos dois níveis. A comparação de tempo
+só vale entre rodadas da mesma máquina; o número de nós do *branch-and-bound* acompanha o tempo como medida de esforço.
 
 Cada disparo cria uma pasta por variante:
 
@@ -317,7 +317,7 @@ experimentos/esforco_computacional/
         ambiente.json                           máquina, CPU, memória, sistema, pacotes, branch, commit, limites
         plano.json                              cópia do plano usado
         execucoes/<id>.json                     registro completo de cada execução
-        logs/<id>.log                           log do Gurobi
+        logs/<id>.log                           log do resolvedor
         resultados.csv                          uma linha por execução, refeito a cada execução
         bateria.log                             progresso
         saida.out                               saída do processo

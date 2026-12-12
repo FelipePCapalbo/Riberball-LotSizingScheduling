@@ -5,7 +5,7 @@
 Modelo resolvido como formulado, sem heuristica de resolucao. Medicoes anteriores, feitas com CBC
 (hoje removido), mostravam que a partir de `grande` nao havia solucao inteira em 900 s.
 
-- Remedir a escala nas cinco instancias com Gurobi e OR-Tools (SCIP): binarias, status, tempo,
+- Remedir a escala nas cinco instancias com HiGHS e OR-Tools (SCIP): binarias, status, tempo,
   gap e `hit_time_limit`, 3 posicoes/turno, 1 semana congelada.
 
 Se a escala continuar insuficiente, o caminho e' de **formulacao**, nao de heuristica de resolucao:
@@ -18,11 +18,11 @@ Reportar no capitulo de Resultados o status e o gap de cada instancia, nao apena
 
 ## Travas lexicograficas
 
-- Investigar a fragilidade numerica das travas exatas (`Z <= Z*`): num teste do worktree de pre-processamento, o Gurobi
+- Investigar a fragilidade numerica das travas exatas (`Z <= Z*`): num teste do worktree de pre-processamento, o resolvedor
   declarou otimo um estagio 1% acima de outra solucao viavel, achada com outra semente. Uma folga na trava resolveria
   o aperto numerico, mas foi descartada em 2026-11-07: qualquer folga, mesmo relativa de 1e-5, e explorada pelo estagio
   de custo e quebra a prioridade estrita (atendimento antes de custo). Caminhos a testar: tolerancias de
-  viabilidade e otimalidade do Gurobi (`FeasibilityTol`, `MIPGap` dos estagios de servico) e reescala do objetivo.
+  viabilidade e otimalidade do resolvedor (`primal_feasibility_tolerance`, `mip_rel_gap` do HiGHS nos estagios de servico) e reescala do objetivo.
 
 ## Dados
 
