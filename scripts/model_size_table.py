@@ -18,7 +18,7 @@ import pandas as pd
 
 from processing.data import load_instance
 from processing.settings import DEFAULT_SETTINGS
-from experiment_common import ARCHITECTURE_CASES, ARCHITECTURE_SETTINGS
+from experiment_common import ARCHITECTURE_CASES, ARCHITECTURE_SETTINGS, build_instance_label
 
 dict_captured = {}
 
@@ -128,13 +128,6 @@ if dict_arguments['arquitetura'] is not None:
 
 def format_integer(str_value):
     return f'{int(float(str_value)):,}'.replace(',', '.')
-
-def build_instance_label(dict_case, dict_row):
-    if dict_case['id'].startswith('ajustado'):
-        return 'Fábrica'
-    else:
-        return f"I{dict_row['baloes']}-K{dict_row['skus']}-J{dict_row['maquinas']}-T{dict_row['semanas']}"
-
 
 
 bool_complete = True

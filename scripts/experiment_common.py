@@ -14,9 +14,9 @@ ARCHITECTURE_SETTINGS = {
     'warehouse_capacity_kg': None,
     'annual_holding_rate': 0.25,
     'weekly_solver_name': 'GUROBI',
-    'weekly_time_limit': 300,
+    'weekly_time_limit': 600,
     'daily_solver_name': 'GUROBI',
-    'daily_time_limit': 600,
+    'daily_time_limit': 300,
     'solver_seed': 0,
 }
 ARCHITECTURE_CASES = [
@@ -35,6 +35,13 @@ ARCHITECTURE_QUICK_CASES = ['micro', 'pequeno', 'ajustado_h01']
 
 LEVEL_COLUMNS = ['status', 'segundos', 'work', 'nos', 'iteracoes', 'variaveis', 'binarias', 'restricoes',
                  'nao_zeros', 'gap_max', 'bateu_limite', 'objetivos', 'limitantes', 'gaps', 'custo_total']
+
+
+def build_instance_label(dict_case, dict_row):
+    if dict_case['id'].startswith('ajustado'):
+        return 'Fábrica'
+    else:
+        return f"I{dict_row['baloes']}-K{dict_row['skus']}-J{dict_row['maquinas']}-T{dict_row['semanas']}"
 
 
 def summarize_level(dict_result):

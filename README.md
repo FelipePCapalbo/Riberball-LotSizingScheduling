@@ -328,7 +328,7 @@ O rótulo da máquina é o hostname, ou `EXPERIMENT_MACHINE_LABEL` se definido. 
 de cada fator com 30 s por nível, numa pasta com sufixo `_rapido` que fica fora do git. A bateria parte de
 `data/input_asis_ajustado.xlsx` e varia um fator por vez (máquinas, balões, cores por balão, flexibilidade, demanda,
 estoque inicial, capacidade, tempos de setup, máquinas de duas cores, horizonte e semanas congeladas), mais três
-grades 4×4 de pares de fatores, com os limites da operação (300 s no semanal, 600 s no diário). Uma execução que já
+grades 4×4 de pares de fatores, com os limites da operação (600 s no semanal, 300 s no diário). Uma execução que já
 tem JSON é pulada na retomada. A análise usa, por variante, a rodada mais recente e escreve os CSVs dos gráficos em
 `dissertacao/dados/esforco/`.
 
