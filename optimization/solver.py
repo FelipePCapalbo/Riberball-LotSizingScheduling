@@ -60,6 +60,7 @@ def solve_lexicographic(problem, list_stage_expressions, str_solver_name, int_ti
 
             if str_solver_name.upper() == 'HIGHS':
                 highs_model = highspy.Highs()
+                highspy.Highs.resetGlobalScheduler(True)
                 bool_read_start_log = int_stage == 0 and bool_heuristic
                 if bool_read_start_log:
                     if str_log_file:
