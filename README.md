@@ -337,8 +337,8 @@ tem JSON é pulada na retomada. A análise usa, por variante, a rodada mais rece
 Backend (prepara o ambiente, sobe o túnel e registra no Worker):
 
 ```bash
-./init.sh      # macOS / Linux
-init.bat       # Windows
+./app.sh       # macOS / Linux
+app.bat        # Windows
 ```
 
 Único pré-requisito na máquina: **Python 3.10 a 3.13, 64 bits**. No Windows, o instalador
@@ -435,7 +435,7 @@ Para rodar o backend sem túnel, defina `TUNNEL_ENABLED=false` em `backend/.env`
 
 | Estado | Significado |
 |---|---|
-| `disconnected` | nenhum lease ativo no Worker — rode `init.sh` na máquina do backend |
+| `disconnected` | nenhum lease ativo no Worker — rode `app.sh` na máquina do backend |
 | `starting` | backend registrado, mas o túnel ainda não responde: `/api/*` devolve 503 |
 | `connected` | o Worker já tem a URL pública e o túnel respondeu `/api/health` |
 
