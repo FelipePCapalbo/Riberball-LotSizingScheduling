@@ -47,9 +47,9 @@ const DEFAULT_SETTINGS: Settings = {
   working_days_per_week: 7,
   warehouse_capacity_kg: null,
   annual_holding_rate: 0.25,
-  weekly_solver_name: 'ORTOOLS',
+  weekly_solver_name: 'HIGHS',
   weekly_time_limit: 300,
-  daily_solver_name: 'ORTOOLS',
+  daily_solver_name: 'HIGHS',
   daily_time_limit: 600,
   threads: null,
 };
