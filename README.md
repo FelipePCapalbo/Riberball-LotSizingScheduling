@@ -188,8 +188,8 @@ por etapa nos parâmetros de execução (`weekly_solver_name`, `daily_solver_nam
 
 | Valor | Motor | Observação |
 |---|---|---|
+| `HIGHS` | HiGHS via `highspy` | padrão; código aberto; respeita `threads` e a semente; informa nós e iterações |
 | `ORTOOLS` | SCIP embutido no OR-Tools | código aberto; single-thread, ignora `threads` e a semente |
-| `HIGHS` | HiGHS via `highspy` | código aberto; respeita `threads` e a semente; informa nós e iterações |
 
 O status vem do próprio motor: `Optimal` (ótimo provado), `Feasible` (solução inteira encontrada
 sem prova de otimalidade), `Infeasible` ou `Not Solved`. `hit_time_limit` nos KPIs indica que a
@@ -392,12 +392,14 @@ por `WORKER_BASE_URL` em `backend/.env`.
 
 | Ambiente | Worker | Quem acessa | Motor do solver |
 |---|---|---|---|
-| `main` | `riberball-lotsizingscheduling.felipecapalbo.workers.dev` | cliente | só OR-Tools, sem seletor |
-| `dev` | `riberball-lotsizingscheduling-dev.felipecapalbo.workers.dev` | desenvolvimento | OR-Tools ou Gurobi |
+| `main` | `riberball-lotsizingscheduling.felipecapalbo.workers.dev` | cliente | só HiGHS, sem seletor |
+| `dev` | `riberball-lotsizingscheduling-dev.felipecapalbo.workers.dev` | desenvolvimento | só HiGHS, sem seletor |
 
 As diferenças entre os ambientes ficam em `frontend/app/src/environment.ts`, selecionadas pelo
-`--mode` do Vite. Em `main`, se os parâmetros de execução gravados no banco trouxerem um motor fora
-da lista permitida, a interface o troca por OR-Tools antes de salvar e rodar.
+`--mode` do Vite. Os dois ambientes oferecem só o HiGHS, que no comparativo com o OR-Tools (120 s por nível)
+chegou a custo igual ou menor nas instâncias pequena, média e da fábrica, exceto no nível por turno da pequena, e
+provou o ótimo do nível por turno da fábrica em 18 s. Se os parâmetros de execução gravados no banco trouxerem um
+motor fora da lista permitida, a interface o troca por HiGHS antes de salvar e rodar.
 
 | Ação | `main` | `dev` |
 |---|---|---|
