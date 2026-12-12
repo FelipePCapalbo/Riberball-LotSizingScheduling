@@ -2,7 +2,8 @@ import os
 import tempfile
 import time
 
-import gurobipy
+import highspy
+import numpy
 import pulp
 from ortools.linear_solver.python import model_builder
 
@@ -15,55 +16,82 @@ def solve_problem(problem, str_solver_name, float_time_limit, int_threads, int_s
             dict_start[variable.name] = variable.varValue
 
     dict_outcome = {'values': {}, 'objective': None, 'bound': None, 'status': 'Not Solved', 'hit_time_limit': False,
-                    'work': None, 'nodes': None, 'simplex_iterations': None, 'variables': None, 'binaries': None,
+                    'nodes': None, 'simplex_iterations': None, 'variables': None, 'binaries': None,
                     'integers': None, 'constraints': None, 'nonzeros': None}
     with tempfile.TemporaryDirectory() as str_directory:
         str_mps_path = os.path.join(str_directory, 'problem.mps')
         problem.writeMPS(str_mps_path)
 
-        if str_solver_name.upper() == 'GUROBI':
+        if str_solver_name.upper() == 'HIGHS':
+            highs_model = highspy.Highs()
             if str_log_file:
-                gurobi_environment = gurobipy.Env(params={'OutputFlag': 1, 'LogToConsole': 0,
-                                                          'LogFile': str_log_file})
+                highs_model.setOptionValue('log_to_console', False)
+                highs_model.setOptionValue('log_file', str_log_file)
             else:
-                gurobi_environment = gurobipy.Env(params={'OutputFlag': 0})
-            gurobi_model = gurobipy.read(str_mps_path, env=gurobi_environment)
-            gurobi_model.Params.TimeLimit = float_time_limit
-            gurobi_model.Params.Seed = int_seed
+                highs_model.setOptionValue('output_flag', False)
+            highs_model.readModel(str_mps_path)
+            highs_model.setOptionValue('time_limit', float(float_time_limit))
+            highs_model.setOptionValue('random_seed', int_seed)
             if int_threads:
-                gurobi_model.Params.Threads = int_threads
-            for gurobi_variable in gurobi_model.getVars():
-                if gurobi_variable.VarName in dict_start:
-                    gurobi_variable.Start = dict_start[gurobi_variable.VarName]
-            gurobi_model.optimize()
-            dict_outcome['hit_time_limit'] = gurobi_model.Status == gurobipy.GRB.TIME_LIMIT
-            if bool_require_solution and gurobi_model.SolCount == 0 and gurobi_model.Status == gurobipy.GRB.TIME_LIMIT:
-                gurobi_model.Params.TimeLimit = gurobipy.GRB.INFINITY
-                gurobi_model.Params.SolutionLimit = 1
-                gurobi_model.optimize()
-            if gurobi_model.SolCount > 0:
-                for gurobi_variable in gurobi_model.getVars():
-                    dict_outcome['values'][gurobi_variable.VarName] = gurobi_variable.X
-                dict_outcome['objective'] = gurobi_model.ObjVal
-                dict_outcome['bound'] = gurobi_model.ObjBound
-            if gurobi_model.Status == gurobipy.GRB.OPTIMAL:
+                highs_model.setOptionValue('threads', int_threads)
+            highs_lp = highs_model.getLp()
+            list_column_names = highs_lp.col_names_
+            if len(dict_start) > 0:
+                list_start_indices = []
+                list_start_values = []
+                for int_index in range(len(list_column_names)):
+                    if list_column_names[int_index] in dict_start:
+                        list_start_indices.append(int_index)
+                        list_start_values.append(dict_start[list_column_names[int_index]])
+                highs_model.setSolution(len(list_start_indices), numpy.array(list_start_indices, dtype=numpy.int32),
+                                        numpy.array(list_start_values, dtype=numpy.float64))
+            highs_model.run()
+            highs_status = highs_model.getModelStatus()
+            dict_outcome['hit_time_limit'] = highs_status == highspy.HighsModelStatus.kTimeLimit
+            bool_has_solution = (highs_model.getInfo().primal_solution_status
+                                 == highspy.SolutionStatus.kSolutionStatusFeasible)
+            if bool_require_solution and not bool_has_solution and highs_status == highspy.HighsModelStatus.kTimeLimit:
+                highs_model.setOptionValue('time_limit', float('inf'))
+                highs_model.setOptionValue('mip_max_improving_sols', 1)
+                highs_model.run()
+                highs_status = highs_model.getModelStatus()
+            highs_info = highs_model.getInfo()
+            bool_has_solution = highs_info.primal_solution_status == highspy.SolutionStatus.kSolutionStatusFeasible
+            int_binaries = 0
+            int_general_integers = 0
+            list_integrality = highs_lp.integrality_
+            list_column_lower = highs_lp.col_lower_
+            list_column_upper = highs_lp.col_upper_
+            for int_index in range(len(list_integrality)):
+                if list_integrality[int_index] == highspy.HighsVarType.kInteger:
+                    if list_column_lower[int_index] == 0 and list_column_upper[int_index] == 1:
+                        int_binaries += 1
+                    else:
+                        int_general_integers += 1
+            if bool_has_solution:
+                list_column_values = highs_model.getSolution().col_value
+                for int_index in range(len(list_column_names)):
+                    dict_outcome['values'][list_column_names[int_index]] = list_column_values[int_index]
+                dict_outcome['objective'] = highs_info.objective_function_value
+                if int_binaries + int_general_integers > 0:
+                    dict_outcome['bound'] = highs_info.mip_dual_bound
+                else:
+                    dict_outcome['bound'] = highs_info.objective_function_value
+            if highs_status == highspy.HighsModelStatus.kOptimal:
                 dict_outcome['status'] = 'Optimal'
-            elif gurobi_model.SolCount > 0:
+            elif bool_has_solution:
                 dict_outcome['status'] = 'Feasible'
-            elif gurobi_model.Status == gurobipy.GRB.INFEASIBLE:
+            elif highs_status == highspy.HighsModelStatus.kInfeasible:
                 dict_outcome['status'] = 'Infeasible'
             else:
                 dict_outcome['status'] = 'Not Solved'
-            dict_outcome['work'] = gurobi_model.Work
-            dict_outcome['nodes'] = gurobi_model.NodeCount
-            dict_outcome['simplex_iterations'] = gurobi_model.IterCount
-            dict_outcome['variables'] = gurobi_model.NumVars
-            dict_outcome['binaries'] = gurobi_model.NumBinVars
-            dict_outcome['integers'] = gurobi_model.NumIntVars
-            dict_outcome['constraints'] = gurobi_model.NumConstrs
-            dict_outcome['nonzeros'] = gurobi_model.NumNZs
-            gurobi_model.dispose()
-            gurobi_environment.dispose()
+            dict_outcome['nodes'] = highs_info.mip_node_count
+            dict_outcome['simplex_iterations'] = highs_info.simplex_iteration_count
+            dict_outcome['variables'] = highs_lp.num_col_
+            dict_outcome['binaries'] = int_binaries
+            dict_outcome['integers'] = int_binaries + int_general_integers
+            dict_outcome['constraints'] = highs_lp.num_row_
+            dict_outcome['nonzeros'] = len(highs_lp.a_matrix_.value_)
 
         else:
             ortools_model = model_builder.Model()
@@ -107,7 +135,7 @@ def compute_gap(float_objective, float_bound):
 
 
 def add_effort(dict_total, dict_outcome):
-    for str_key in ['work', 'nodes', 'simplex_iterations']:
+    for str_key in ['nodes', 'simplex_iterations']:
         if dict_outcome[str_key] is not None:
             if dict_total[str_key] is None:
                 dict_total[str_key] = dict_outcome[str_key]
@@ -162,7 +190,7 @@ def solve_lexicographic(problem, list_stage_expressions, str_solver_name, int_ti
 
         else:
             float_stage_deadline = float_stage_started_at + int_stage_time_limit
-            dict_effort = {'work': None, 'nodes': None, 'simplex_iterations': None}
+            dict_effort = {'nodes': None, 'simplex_iterations': None}
             int_subproblems = 0
             bool_stage_hit_time_limit = False
 
@@ -364,7 +392,6 @@ def solve_lexicographic(problem, list_stage_expressions, str_solver_name, int_ti
             'gap': compute_gap(float_objective, float_bound),
             'hit_time_limit': bool_stage_hit_time_limit,
             'seconds': time.perf_counter() - float_stage_started_at,
-            'work': dict_effort['work'],
             'nodes': dict_effort['nodes'],
             'simplex_iterations': dict_effort['simplex_iterations'],
             'variables': dict_effort['variables'],

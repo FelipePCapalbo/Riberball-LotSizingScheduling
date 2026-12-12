@@ -843,8 +843,8 @@ print('\n== relax-and-fix + fix-and-optimize: tempo, maquina e produto ==')
 dict_instance_rf = load_instance(os.path.join(DATA_DIR, 'instance_micro_P2_M3_T8.xlsx'))
 dict_settings_pure = dict(dict_base)
 dict_settings_pure['hours_per_shift'] = 1.0
-dict_settings_pure['weekly_solver_name'] = 'GUROBI'
-dict_settings_pure['daily_solver_name'] = 'GUROBI'
+dict_settings_pure['weekly_solver_name'] = 'HIGHS'
+dict_settings_pure['daily_solver_name'] = 'HIGHS'
 dict_settings_pure['weekly_time_limit'] = 60
 dict_settings_pure['daily_time_limit'] = 60
 dict_settings_pure['threads'] = 2
