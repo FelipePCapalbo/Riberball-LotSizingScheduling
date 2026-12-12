@@ -838,14 +838,14 @@ check(float_short_two < float_short_one,
       f'com 1 h/turno, duas cores reduzem atraso + venda perdida de {float_short_one:,.0f} para {float_short_two:,.0f}')
 
 
-print('\n== pre-processamento: mesmos valores de estagio com e sem reducao (Gurobi, 2 threads) ==')
+print('\n== pre-processamento: mesmos valores de estagio com e sem reducao (HiGHS, 2 threads) ==')
 for str_file in ['instance_micro_P2_M3_T8.xlsx', 'instance_pequeno_P4_M6_T13.xlsx']:
     for str_variant in ['original', 'apertada']:
         dict_instance_case = load_instance(os.path.join(DATA_DIR, str_file))
         dict_settings_case = dict(dict_base)
         dict_settings_case['weeks_in_plan'] = 6
-        dict_settings_case['weekly_solver_name'] = 'GUROBI'
-        dict_settings_case['daily_solver_name'] = 'GUROBI'
+        dict_settings_case['weekly_solver_name'] = 'HIGHS'
+        dict_settings_case['daily_solver_name'] = 'HIGHS'
         dict_settings_case['weekly_time_limit'] = 30
         dict_settings_case['daily_time_limit'] = 30
         dict_settings_case['threads'] = 2
