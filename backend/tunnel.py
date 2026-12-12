@@ -40,7 +40,7 @@ async def start_tunnel(port):
     if not cloudflared_path:
         raise RuntimeError(
             f'cloudflared não encontrado. Esperado em "{str_bundled_path}" ou no PATH. '
-            'Rode init.sh (Linux/macOS) ou init.bat (Windows), que baixam o binário nesta pasta.'
+            'Rode app.sh (Linux/macOS) ou app.bat (Windows), que baixam o binário nesta pasta.'
         )
 
     _tunnel_process = await asyncio.create_subprocess_exec(

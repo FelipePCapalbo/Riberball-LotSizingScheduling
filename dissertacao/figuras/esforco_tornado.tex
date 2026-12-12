@@ -1,24 +1,29 @@
-\pgfplotstableread{dados/esforco/tornado.csv}\tabelaesforcotornado%
+\colorlet{contornolimite}{black!45}%
+\pgfplotstableread{dados/esforco/tornado_base.csv}\tabelabase%
+\pgfplotstablegetelem{0}{segundos}\of\tabelabase\let\basesemanal\pgfplotsretval%
+\pgfplotstablegetelem{1}{segundos}\of\tabelabase\let\basediario\pgfplotsretval%
 \begin{tikzpicture}%
 \begin{groupplot}[
-  group style={group size=2 by 1, horizontal sep=0.4cm, yticklabels at=edge left},
-  width=0.5\textwidth, height=7.2cm,
-  ymin=-0.7, ymax=10.7,
-  ytick={0,1,2,3,4,5,6,7,8,9,10},
-  yticklabels from table={\tabelaesforcotornado}{rotulo},
-  y tick label style={font=\scriptsize},
+  group style={group size=2 by 1, horizontal sep=0.5cm, yticklabels at=edge left},
+  width=0.48\textwidth, height=7.6cm,
+  xmode=log, xmin=0.05, xmax=1000,
+  xtick={0.1,1,10,100,1000}, xticklabels={{0,1},1,10,100,{1.000}},
+  ymin=-0.6, ymax=10.6, ytick={0,...,10},
+  yticklabels from table={dados/esforco/tornado.csv}{rotulo},
   xmajorgrids, ymajorgrids=false,
-  xlabel={$\log_{10}$ do trabalho relativo à base},
+  tick label style={font=\scriptsize},
+  label style={font=\scriptsize},
+  xlabel={tempo de solução (s)},
 ]
-\nextgroupplot[title={Plano semanal}]
-\draw[correal, line width=0.6pt] (axis cs:0,-0.7) -- (axis cs:0,10.7);
-\addplot[corfrioa, only marks, mark=none, error bars/.cd, x dir=both, x explicit,
-  error bar style={line width=5pt, corfrioa}, error mark=none]
-  table[x=semanal_centro, y=posicao, x error=semanal_meia]{\tabelaesforcotornado};
-\nextgroupplot[title={Programação por turno}]
-\draw[correal, line width=0.6pt] (axis cs:0,-0.7) -- (axis cs:0,10.7);
-\addplot[corproposto, only marks, mark=none, error bars/.cd, x dir=both, x explicit,
-  error bar style={line width=5pt, corproposto}, error mark=none]
-  table[x=diario_centro, y=posicao, x error=diario_meia]{\tabelaesforcotornado};
+\nextgroupplot[title={Nível semanal}]
+\draw[contornolimite, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({axis cs:600,0}|-{rel axis cs:0,0}) -- ({axis cs:600,0}|-{rel axis cs:0,1});
+\addplot[draw=none, mark=none, error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={line width=5pt, corfrioa}]
+  table[x=semanal_centro, y=posicao, x error plus=semanal_mais, x error minus=semanal_menos]{dados/esforco/tornado.csv};
+\draw[correal, line width=0.9pt] ({axis cs:\basesemanal,0}|-{rel axis cs:0,0}) -- ({axis cs:\basesemanal,0}|-{rel axis cs:0,1});
+\nextgroupplot[title={Nível operacional}]
+\draw[contornolimite, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({axis cs:300,0}|-{rel axis cs:0,0}) -- ({axis cs:300,0}|-{rel axis cs:0,1});
+\addplot[draw=none, mark=none, error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={line width=5pt, corproposto}]
+  table[x=diario_centro, y=posicao, x error plus=diario_mais, x error minus=diario_menos]{dados/esforco/tornado.csv};
+\draw[correal, line width=0.9pt] ({axis cs:\basediario,0}|-{rel axis cs:0,0}) -- ({axis cs:\basediario,0}|-{rel axis cs:0,1});
 \end{groupplot}%
 \end{tikzpicture}%
