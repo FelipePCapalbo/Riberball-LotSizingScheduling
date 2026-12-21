@@ -1,0 +1,1 @@
+{"status": "finished", "instance": "sb-20261220-161110-a2a8a26-1", "machine_type": "n4a-standard-8", "zone": "us-central1-a", "cpu_model": "Neoverse-N3", "slots": 4, "threads": 2, "jobs_run": 4, "started_at": "2026-12-20T19:11:49Z", "finished_at": "2026-12-20T19:22:31Z"}

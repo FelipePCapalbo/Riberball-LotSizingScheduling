@@ -1,0 +1,1 @@
+base_semente1	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente1 --resolvedor CPSAT --quantidades inteiras --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads "$JOB_THREADS"

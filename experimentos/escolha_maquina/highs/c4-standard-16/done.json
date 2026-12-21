@@ -1,0 +1,1 @@
+{"status": "finished", "instance": "sb-20261220-155411-a2a8a26-1", "machine_type": "c4-standard-16", "zone": "europe-west9-b", "cpu_model": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz", "slots": 4, "threads": 2, "jobs_run": 4, "started_at": "2026-12-20T18:55:32Z", "finished_at": "2026-12-20T19:06:22Z"}

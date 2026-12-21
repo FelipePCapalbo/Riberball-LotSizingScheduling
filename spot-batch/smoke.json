@@ -1,0 +1,22 @@
+{
+  "gcp_project": "riberball-lotsizing",
+  "bucket": "riberball-lotsizing-spot-batch",
+  "bucket_location": "US",
+  "jobs": "spot-batch/smoke_jobs.tsv",
+  "setup": "curl -LsSf https://astral.sh/uv/install.sh | sh\n$HOME/.local/bin/uv venv --python 3.12 .venv\n$HOME/.local/bin/uv pip install --python .venv/bin/python -r requirements.txt",
+  "threads_per_job": 2,
+  "memory_gib_per_job": 3,
+  "estimated_job_minutes": 2,
+  "setup_minutes": 4,
+  "max_wall_hours": 3,
+  "max_vm_hours": 1,
+  "max_physical_cores": 4,
+  "exclude_paths": [
+    "dissertacao",
+    "referencias",
+    "frontend",
+    "backend",
+    "docs"
+  ],
+  "results_dir": "experimentos/nuvem"
+}

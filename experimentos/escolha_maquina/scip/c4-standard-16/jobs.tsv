@@ -1,0 +1,8 @@
+scip_replica0	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica1	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica2	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica3	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica4	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica5	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica6	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1
+scip_replica7	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --resolvedor ORTOOLS --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads 1

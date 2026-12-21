@@ -1,0 +1,4 @@
+base_semente0	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente0 --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads "$JOB_THREADS"
+base_semente1	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente1 --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads "$JOB_THREADS"
+base_semente2	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente2 --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads "$JOB_THREADS"
+base_semente3	.venv/bin/python scripts/computational_experiments.py --variante formulacao --execucoes base_semente3 --saida "$JOB_OUTPUT_DIR" --pasta "$JOB_OUTPUT_DIR/rodada" --threads "$JOB_THREADS"

@@ -1,0 +1,1 @@
+{"job_id": "scip_replica0", "exit_code": 0, "wall_seconds": 919.976, "started_at": "2026-12-20T19:50:00Z", "machine_type": "c4-standard-16", "zone": "europe-west9-b", "cpu_model": "INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.30GHz", "threads": 1}
