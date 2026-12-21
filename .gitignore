@@ -89,3 +89,7 @@ experimentos/esforco_computacional/rodadas/*_rapido/
 experimentos/esforco_computacional/rodadas/*/saida.out
 experimentos/esforco_computacional/disparos/*.log
 experimentos/nuvem/
+
+dissertacao/.olcli.json
+dissertacao/.olcli-base/
+dissertacao/.olcli-diff/
