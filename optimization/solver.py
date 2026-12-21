@@ -108,7 +108,14 @@ def solve_lexicographic(problem, list_stage_expressions, str_solver_name, int_ti
                     ortools_variable = ortools_model.var_from_index(int_index)
                     if ortools_variable.name in dict_start:
                         ortools_model.add_hint(ortools_variable, dict_start[ortools_variable.name])
-                ortools_solver = model_builder.Solver('scip')
+                if str_solver_name.upper() == 'CPSAT':
+                    ortools_solver = model_builder.Solver('sat')
+                    str_sat_parameters = f'random_seed:{int_seed}'
+                    if int_threads:
+                        str_sat_parameters = f'{str_sat_parameters} num_workers:{int_threads}'
+                    ortools_solver.set_solver_specific_parameters(str_sat_parameters)
+                else:
+                    ortools_solver = model_builder.Solver('scip')
                 ortools_solver.set_time_limit_in_seconds(int_stage_time_limit)
                 ortools_status = ortools_solver.solve(ortools_model)
                 if ortools_status in (model_builder.SolveStatus.OPTIMAL, model_builder.SolveStatus.FEASIBLE):
