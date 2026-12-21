@@ -138,19 +138,23 @@ for dict_case in ARCHITECTURE_CASES:
         bool_complete = False
 
 if bool_complete:
-    list_instance_lines = ['\\begin{tabular}{@{}lrrrrrr@{}}', '\\toprule',
-                           ' & & & \\multicolumn{2}{c}{Máquinas} & & \\\\', '\\cmidrule(lr){4-5}',
-                           'Instância & Balões & SKU & Total & Duas cores & Pares & Pedidos \\\\', '\\midrule']
+    list_instance_lines = ['\\begin{tabular}{@{}lrrrrrrr@{}}', '\\toprule',
+                           ' & $|I|$ & $|K|$ & \\multicolumn{2}{c}{$|J|$} & $|T|$ & & \\\\', '\\cmidrule(lr){4-5}',
+                           'Instância & Balões & SKU & Máquinas & Duas cores & Semanas & Pares & Pedidos \\\\',
+                           '\\midrule']
     list_seen_files = []
     for dict_case in ARCHITECTURE_CASES:
         dict_row = dict_rows[dict_case['id']]
+        if dict_case['id'].startswith('ajustado'):
+            dict_row = dict_rows['ajustado_h13']
         if dict_case['arquivo'] not in list_seen_files:
             list_seen_files.append(dict_case['arquivo'])
             str_label = build_instance_label(dict_case, dict_row)
             list_instance_lines.append(f"{str_label} & {dict_row['baloes']} & {dict_row['skus']} & "
                                        f"{dict_row['maquinas']} & {dict_row['maquinas_duas_cores']} & "
-                                       f"{dict_row['pares']} & {format_integer(dict_row['pedidos'])} \\\\")
-            if str_label == 'Fábrica':
+                                       f"{dict_row['semanas']} & {dict_row['pares']} & "
+                                       f"{format_integer(dict_row['pedidos'])} \\\\")
+            if dict_case['id'].startswith('ajustado'):
                 list_instance_lines.append('\\midrule')
     list_instance_lines.append('\\bottomrule')
     list_instance_lines.append('\\end{tabular}')

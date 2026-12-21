@@ -39,9 +39,9 @@ LEVEL_COLUMNS = ['status', 'segundos', 'nos', 'iteracoes', 'variaveis', 'binaria
 
 def build_instance_label(dict_case, dict_row):
     if dict_case['id'].startswith('ajustado'):
-        return 'Fábrica'
+        return '\\instancia{Fábrica}'
     else:
-        return f"I{dict_row['baloes']}-K{dict_row['skus']}-J{dict_row['maquinas']}-T{dict_row['semanas']}"
+        return f"\\instancia{{I{dict_row['baloes']}-K{dict_row['skus']}-J{dict_row['maquinas']}-T{dict_row['semanas']}}}"
 
 
 def summarize_level(dict_result):

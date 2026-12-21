@@ -41,6 +41,7 @@
 \newenvironment{notacao}[1]{\par\addvspace{6pt}\noindent\tabularx{\linewidth}{@{}L{2.8cm}R@{}}\multicolumn{2}{@{}l}{\textbf{#1}}\\[2pt]}{\endtabularx\par\addvspace{8pt}}
 
 \newcommand{\quadroname}{Quadro}
+\newcommand{\instancia}[1]{\textsf{#1}}
 \newcommand{\listofquadrosname}{Lista de quadros}
 \newfloat[chapter]{quadro}{loq}{\quadroname}
 \newlistof{listofquadros}{loq}{\listofquadrosname}
@@ -225,9 +226,7 @@ O látex de borracha natural chega à indústria de transformação como emulsã
 
 Sem especificação funcional que discrimine um balão de outro, a diferenciação é inteiramente de aparência e se decompõe em três atributos. O formato é dado pela forma em que o látex é imerso e fixa contorno e calibre; o acabamento é o tratamento de superfície, fosco, perolado ou brilhante; a cor vem do pigmento incorporado ao composto antes da moldagem. A combinação dos três define o SKU (\textit{Stock Keeping Unit}, unidade de manutenção de estoque) sobre um produto de baixo valor unitário e alto volume, planejado e faturado em quilogramas de látex transformado.
 
-\section{Mercado de balões de látex}
 \label{sec:mercado}
-
 A demanda por esses SKU é sazonal de calendário. O consumo se concentra em eventos datados, entre eles carnaval, festas juninas, formaturas, dia das crianças e festas de fim de ano, aos quais se somam campanhas de marca que exigem cores específicas em janelas curtas.
 
 [A ESCREVER: panorama mercadológico do setor de balões de látex.]
@@ -237,13 +236,9 @@ A demanda por esses SKU é sazonal de calendário. O consumo se concentra em eve
 
 A capacidade não acompanha essa sazonalidade. O parque de máquinas de moldagem é fixo e o calendário de turnos é praticamente invariante ao longo do ano, porque dimensionar a fábrica para o pico deixaria o investimento ocioso na maior parte do horizonte. Atender o pico exige antecipar produção e carregar estoque sazonal, o que transfere a folga da capacidade para o estoque e o torna variável de decisão em vez de consequência do plano.
 
-\subsection{Dificuldade mecânica}
-
 A tecnologia de processo limita o alcance dessa antecipação. A moldagem opera em fluxo contínuo a partir de um composto fluido mantido em tanques, e o ponto de diferenciação do produto está na pigmentação: até ali o composto é genérico, e depois dela está comprometido com uma cor. Toda mudança de item numa máquina, de cor ou de formato, consome tempo de \textit{setup}, horas de capacidade que não geram produto.
 
 É o tempo de \textit{setup} que impede seguir a demanda SKU a SKU e impõe a produção em lotes, sob o compromisso corrente entre capacidade consumida em preparação e capital imobilizado em estoque. O que particulariza o caso dos balões é a estrutura desse \textit{setup}: a troca de cor é dependente de sequência e direcional, enquanto a troca de forma é uma intervenção mecânica de ordem de grandeza superior, decidida em cadência mais lenta. Com \textit{setup} dependente de sequência, dimensionar o lote deixa de ser separável de sequenciá-lo, e o problema é de dimensionamento e sequenciamento de lotes (\textit{lot sizing and scheduling}).
-
-\subsection{Dificuldade de decisão}
 
 A essa dificuldade mecânica soma-se uma dificuldade de decisão, que vem do acoplamento entre as escolhas. A forma montada em uma máquina determina quais balões ela produz nas semanas seguintes, o tamanho de cada lote determina o estoque que cobre o intervalo até a corrida seguinte, e a ordem das cores determina quanta capacidade resta para produzir. Nenhuma das três escolhas pode ser avaliada isoladamente, e o número de combinações cresce com o produto entre máquinas, balões, cores e períodos.
 
@@ -251,20 +246,18 @@ Esse acoplamento exige um critério explícito de prioridade entre consequência
 
 As decisões resultantes não compartilham a mesma escala. Quanto produzir de cada balão, em que máquina e em que semana é decisão revisada semanalmente, sobre um horizonte que precisa conter a subida sazonal; em que turno cada máquina produz cada cor é decisão da semana corrente, condicionada à carteira já existente; e em que ordem as cores entram em cada turno é decisão do próprio turno, porque é a ordem que define a troca paga. Separar essas três escalas, e definir o que cada uma entrega à seguinte, é a desagregação formalizada na Seção~\ref{sec:arquitetura}.
 
-\section{Objetivos}
+\section{Objetivos e justificativa}
 \label{sec:objetivo}
 
 O objetivo deste trabalho é formular e resolver o dimensionamento e sequenciamento de lotes de uma indústria de balões de látex, desagregado em três níveis encadeados, semanal, por turno e de sequência dentro do turno, com a demanda separada em carteira e previsão e o atendimento priorizado sobre o custo.
 
 Para isso, o trabalho caracteriza a demanda e constrói um modelo hierárquico para prevê-la, formula o nível semanal como um problema de dimensionamento de lotes capacitado em máquinas paralelas, formula o nível por turno, que aloca formas e corridas de cor sob a meta de estoque recebida do nível semanal, e ordena as corridas de cada turno por uma heurística de sequenciamento.
 
-\section{Justificativa}
-
 O planejamento praticado hoje na fábrica funciona, mas é feito sem automatização. Este trabalho propõe um sistema de apoio à decisão que formaliza esse planejamento e o automatiza, com a prioridade entre as consequências descritas na Seção~\ref{sec:problema} declarada no modelo.
 
 \section{Organização do trabalho}
 
-A Seção~\ref{sec:revisao} posiciona o problema na literatura de planejamento hierárquico, de dimensionamento e sequenciamento de lotes, de produção contra pedido e para estoque e de previsão hierárquica de demanda. A Seção~\ref{sec:processo} descreve o processo produtivo e o planejamento praticado em cada nível. A Seção~\ref{sec:modelo_demanda} caracteriza a demanda, e a Seção~\ref{sec:previsao} apresenta o modelo de previsão, a medida do seu erro e a sua avaliação numa base pública de referência. A Seção~\ref{sec:modelo_otimizacao} formaliza a desagregação em três níveis, as premissas, os dois modelos de otimização e o sequenciamento das corridas, e a Seção~\ref{sec:resultados} reporta os resultados obtidos com os dados da fábrica.
+A Seção~\ref{sec:revisao} posiciona o problema na literatura de planejamento hierárquico, de dimensionamento e sequenciamento de lotes, de produção contra pedido e para estoque e de previsão hierárquica de demanda. A Seção~\ref{sec:processo} descreve o processo produtivo e o planejamento praticado em cada nível. A Seção~\ref{sec:modelo_demanda} caracteriza a demanda e apresenta o modelo de previsão, a medida do seu erro e a sua avaliação numa base pública de referência. A Seção~\ref{sec:modelo_otimizacao} formaliza a desagregação em três níveis, as premissas, os dois modelos de otimização e o sequenciamento das corridas, e a Seção~\ref{sec:resultados} reporta os resultados obtidos com os dados da fábrica, primeiro os da previsão e depois os do planejamento da produção. Toda escolha de modelagem ou de resolução que tem alternativa é justificada do mesmo modo, pelo argumento do processo ou por um teste controlado na instância \instancia{Fábrica}, e o Quadro~\ref{tab:decisoes} reúne essas escolhas e a seção que justifica cada uma.
 
 
 \chapter{Revisão de literatura}
@@ -300,6 +293,36 @@ A alternativa à hierarquia é o modelo integrado, chamado também de monolític
 
 \section{Problemas de dimensionamento de lotes}
 \label{sec:problemas_lotsizing}
+\label{sec:classes_lotsizing}
+
+As formulações apresentadas a seguir se distinguem por três atributos: o tamanho do \textit{bucket}, o número de itens admitidos por período e o tratamento da sequência de produção. O Quadro~\ref{tab:classes_lotsizing} as reúne nesses termos e serve de mapa para as subseções desta seção, e a Figura~\ref{fig:classes_lotsizing} mostra a produção dos mesmos três itens em dois macroperíodos sob cada classe.
+
+\begin{figure}[H]
+    \centering
+    \caption{Estrutura de período das classes de dimensionamento de lotes}
+    \label{fig:classes_lotsizing}
+    \includegraphics[page=13]{figuras/figuras.pdf}
+    \fonte{Elaborado pelo autor (2026), com base em \citeonline{drexlkimms1997}.}
+\end{figure}
+
+\begin{quadro}[htbp]
+\small
+\caption{Classes de problemas de dimensionamento de lotes citadas neste trabalho, por estrutura de período e de sequência.}
+\label{tab:classes_lotsizing}
+\begin{tabularx}{\linewidth}{@{}L{1.3cm}L{4.5cm}L{3.9cm}R@{}}
+\toprule
+Classe & \textit{Bucket} & Itens por período & Sequência \\
+\midrule
+CLSP & Grande & Vários & Não definida no período. \\
+DLSP & Pequeno & Um, capacidade cheia & Sucessão dos períodos. \\
+CSLP & Pequeno & Um, capacidade parcial & Sucessão dos períodos. \\
+PLSP & Pequeno & Até dois & Sucessão dos períodos. \\
+CLSD & Grande & Vários & Decidida no período. \\
+GLSP & Grande, em microperíodos & Um por microperíodo & Ordem dos microperíodos. \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor (2026).}
+\end{quadro}
 
 \subsection{Dimensionamento de lotes capacitado}
 
@@ -336,38 +359,6 @@ O \textit{carryover} supõe que cada troca caiba num período. \citeonline{menez
 Quando o processo tem dois \textit{setups} de escalas diferentes, resta decidir como cobrá-los no mesmo modelo. \citeonline{gunther2006} descrevem o \textit{block planning}, aplicado originalmente à indústria de tintura de cabelo e depois generalizado para produção do tipo \textit{make-and-pack}: a sequência de produção segue uma ordem fixa e pré-definida de variantes, tipicamente por contaminação crescente, do tom mais claro para o mais escuro, evitando limpeza entre trocas.
 
 \citeonline{gunther2014} formaliza o \textit{block planning} nesse papel: os produtos são agrupados em blocos, o \textit{setup} maior é pago apenas na fronteira do bloco e, dentro dele, a sequência percorre as variantes pagando somente o \textit{setup} menor. A economia de binárias vem de fixar a família dentro do bloco em vez de deixar a sequência livre sobre todas as combinações.
-
-\subsection{Síntese das classes de problemas}
-\label{sec:classes_lotsizing}
-
-As formulações das subseções anteriores se distinguem por três atributos: o tamanho do \textit{bucket}, o número de itens admitidos por período e o tratamento da sequência de produção. O Quadro~\ref{tab:classes_lotsizing} as reúne nesses termos, e a Figura~\ref{fig:classes_lotsizing} mostra a produção dos mesmos três itens em dois macroperíodos sob cada classe.
-
-\begin{figure}[H]
-    \centering
-    \caption{Estrutura de período das classes de dimensionamento de lotes}
-    \label{fig:classes_lotsizing}
-    \includegraphics[page=13]{figuras/figuras.pdf}
-    \fonte{Elaborado pelo autor (2026), com base em \citeonline{drexlkimms1997}.}
-\end{figure}
-
-\begin{quadro}[htbp]
-\small
-\caption{Classes de problemas de dimensionamento de lotes citadas neste trabalho, por estrutura de período e de sequência.}
-\label{tab:classes_lotsizing}
-\begin{tabularx}{\linewidth}{@{}L{1.3cm}L{4.5cm}L{3.9cm}R@{}}
-\toprule
-Classe & \textit{Bucket} & Itens por período & Sequência \\
-\midrule
-CLSP & Grande & Vários & Não definida no período. \\
-DLSP & Pequeno & Um, capacidade cheia & Sucessão dos períodos. \\
-CSLP & Pequeno & Um, capacidade parcial & Sucessão dos períodos. \\
-PLSP & Pequeno & Até dois & Sucessão dos períodos. \\
-CLSD & Grande & Vários & Decidida no período. \\
-GLSP & Grande, em microperíodos & Um por microperíodo & Ordem dos microperíodos. \\
-\bottomrule
-\end{tabularx}
-\fonte{Elaborado pelo autor (2026).}
-\end{quadro}
 
 \section{Aplicações em indústria de processo}
 
@@ -502,8 +493,9 @@ A troca de cor é mais curta e ocorre dentro do turno, entre corridas do mesmo b
 
 Essa diferença de escala é o que separa as duas decisões: a forma montada numa máquina vale para o turno inteiro, e o que se sequencia dentro dele são as cores. Uma ordem de produção não atravessa a virada de turno: o que é iniciado num turno termina nele. Cada corrida respeita ainda um lote mínimo, abaixo do qual a corrida não compensa o tempo de preparação.
 
-\section{Planejamento tático}
+\section{Planejamento praticado}
 \label{sec:planejamento_tatico}
+\label{sec:planejamento_operacional}
 
 O planejamento tático determina o que, onde, quando e quanto produzir, balanceando estoques e garantindo o atendimento da demanda ao longo do horizonte. A demanda e o estoque são agregados por formato e acabamento dos balões; a segregação por cor, granularidade inferior, não é considerada nesta etapa.
 
@@ -515,9 +507,6 @@ A dificuldade desse nível é de horizonte e de volume. A produção de uma sema
 
 [A ESCREVER: como o plano tático é elaborado hoje na fábrica e onde estão as dificuldades da prática atual.]
 
-\section{Planejamento operacional}
-\label{sec:planejamento_operacional}
-
 O planejamento operacional desdobra o plano tático no curto prazo. Enquanto o nível tático decide quanto produzir de cada balão, o operacional decide em que turno, em que máquina e em que ordem; é nele que a cor aparece, porque é a cor que determina a limpeza entre uma corrida e a seguinte. A unidade de decisão é o turno, a escala em que a forma montada se mantém (Seção~\ref{sec:maquinas}).
 
 A dificuldade desse nível é de sequência. O número de ordens possíveis cresce fatorialmente com as cores de um turno, e a direção da troca faz com que duas ordens das mesmas cores consumam capacidades diferentes.
@@ -525,18 +514,17 @@ A dificuldade desse nível é de sequência. O número de ordens possíveis cres
 [A ESCREVER: como a programação dos turnos é feita hoje na fábrica e onde estão as dificuldades da prática atual.]
 
 
-\chapter{Demanda}
+\chapter{Demanda e previsão}
 \label{sec:modelo_demanda}
+\label{sec:previsao}
 
 \section{Natureza da demanda}
 \label{sec:natureza_demanda}
+\label{sec:carteira_previsao}
 
 O calendário de eventos que concentra o consumo (Seção~\ref{sec:mercado}) sugere uma série de demanda dominada por componente determinística, e não por um nível estacionário com ruído. Sob essa hipótese, verificada pelos testes da Seção~\ref{sec:dados_historicos}, o esforço de previsão se desloca do patamar agregado para a datação e a composição de cada pico.
 
 Esse padrão produz dois efeitos que se resolvem por decisões distintas. No agregado, a demanda alterna janelas que excedem a capacidade instalada e janelas que a subutilizam. No \textit{mix}, a composição do volume entre balões e entre cores muda de um evento para outro, de modo que um mesmo total pode corresponder a um conjunto inteiramente diferente de SKU. O primeiro efeito é de capacidade, o segundo é de alocação de máquina, e nenhum dos dois se resolve pela decisão que resolve o outro.
-
-\section{Carteira e previsão}
-\label{sec:carteira_previsao}
 
 A demanda que alimenta essas decisões não chega por uma via única. Parte dela chega confirmada em pedidos com quantidade, cor e prazo acordados, a carteira, e o restante é previsão; as duas classes disputam a capacidade do mesmo parque de máquinas. A distinção não é nominal: a carteira não atendida no prazo é atraso, transportado adiante e ainda devido, enquanto a previsão não atendida não gera obrigação, é venda perdida do período e não se acumula. A proporção entre as duas varia ao longo do horizonte: nas semanas próximas quase toda a demanda já está vendida, e à medida que o horizonte se afasta a carteira rareia e a previsão predomina.
 
@@ -553,9 +541,6 @@ Três propriedades dessa série condicionam a forma do modelo de previsão, e ca
 
 [RESULTADOS DOS TESTES A ESCREVER]
 
-
-\chapter{Previsão de demanda}
-\label{sec:previsao}
 
 \section{Modelo de previsão}
 \label{sec:modelo_previsao}
@@ -676,7 +661,7 @@ A Figura~\ref{fig:previsao_referencia_arvore} mostra a cascata nos três níveis
 
 O problema é desagregado em três níveis encadeados, cada um com a sua escala de tempo e de produto: o nível semanal, por balão, sobre todo o horizonte; o nível operacional, por SKU, nos turnos das primeiras semanas; e o sequenciamento, nas posições de cada turno. Cada nível decide só o que o de cima deixou em aberto e passa ao de baixo o que este precisa para decidir. Os dois primeiros são modelos de otimização com a mesma estrutura de objetivo e de restrições e os mesmos parâmetros de custo; o terceiro é uma heurística. Na matriz da Figura~\ref{fig:matriz_stadtler}, os três ocupam, respectivamente, o planejamento mestre, o planejamento da produção e a programação.
 
-As três escalas de tempo são encaixadas, e cada uma responde a um fenômeno físico do processo, não a conveniência de modelagem. Separá-las em níveis, em vez de resolvê-las num modelo integrado sobre todo o horizonte (Seção~\ref{sec:planejamento_hierarquico}), é o que mantém o problema tratável: com cada corrida indexada por turno e posição em todas as semanas, o número de combinações da Seção~\ref{sec:problema} cresceria além do que um resolvedor explora no tempo de uma revisão do plano.
+As três escalas de tempo são encaixadas, e cada uma responde a um fenômeno físico do processo, não a conveniência de modelagem. Separá-las em níveis, em vez de resolvê-las num modelo integrado sobre todo o horizonte (Seção~\ref{sec:planejamento_hierarquico}), é o que mantém o problema tratável: com cada corrida indexada por turno e posição em todas as semanas, o número de combinações da Seção~\ref{sec:problema} cresceria além do que um \textit{solver} explora no tempo de uma revisão do plano.
 
 A semana é a escala do plano tático. É o intervalo em que a fábrica revisa o plano (Seção~\ref{sec:planejamento_tatico}) e em que a demanda é comercialmente estável o bastante para ser tratada como dado. O horizonte cobre um número de semanas suficiente para conter a subida sazonal, porque antecipar produção contra o pico é uma decisão que só existe se o modelo enxerga o pico.
 
@@ -698,7 +683,7 @@ O que desce da semana para o turno é uma única grandeza: a meta de estoque de 
 
 A escolha é deliberada e se opõe à alternativa de fixar as janelas de produção. Passar do nível semanal a alocação máquina-balão já resolvida garantiria consistência automática entre os planos, mas ao custo de tornar o nível operacional incapaz de reagir: qualquer prazo da carteira que não coubesse na janela herdada viraria atraso, sem possibilidade de realocar. Com a meta de estoque como único vínculo, o nível operacional decide livremente máquina, turno e sequência, e a consistência com o plano semanal é cobrada pelo estado terminal em vez de pelo caminho. É o esquema de metas com folga penalizada que \citeonline{bitranhaashax1981} formalizam para a desagregação em horizonte rolante, e a folga da meta é o que impede que uma meta inatingível propague inviabilidade para o nível de baixo, no sentido apontado por \citeonline{schneeweiss2003}.
 
-\section{Premissas}
+\section{Premissas e notação}
 \label{sec:premissas}
 
 As premissas a seguir delimitam o alcance das duas formulações.
@@ -710,8 +695,6 @@ O estoque é único por balão e por SKU. Carteira e previsão são atendidas pe
 O \textit{setup} de forma é independente de máquina. O tempo de troca entre dois balões é o mesmo em todas as máquinas, e a diferenciação entre equipamentos está no custo horário do \textit{setup}. A troca de forma subsume a troca de cor, porque ao remontar a forma a máquina é preparada para a primeira cor do novo balão sem \textit{setup} adicional de cor.
 
 A perecibilidade do látex não é modelada. O recebimento diário e a capacidade dos tanques são tratados como não restritivos, e a decisão de produção é limitada pela capacidade de moldagem (Seção~\ref{sec:fluxo}), não por disponibilidade de composto.
-
-\section{Notação comum}
 
 Os índices são fixos nos dois modelos: $i$ para balão (formato e acabamento, sem cor), $j$ para máquina, $\ell$ para lado de cor da máquina, $t$ para semana, $s$ para turno e $k$ para SKU, a combinação de balão e cor. O índice $\ell$ de lado não tem relação com o nível $\ell_{ut}$ do modelo de previsão.
 
@@ -764,6 +747,8 @@ $b_{it} \ge 0$ & Carteira do balão $i$ em atraso ao fim da semana $t$ (kg).\\
 $l_{it} \ge 0$ & Venda perdida do balão $i$ na semana $t$ (kg).\\
 $g_{it} \ge 0$ & Violação do estoque mínimo do balão $i$ na semana $t$ (kg).\\
 \end{notacao}
+
+As variáveis de quantidade são contínuas. A carteira, a previsão e o estoque chegam em quilogramas com fração, porque a fábrica pesa o que produz e a previsão é uma média, e a decisão discreta do nível é só a de preparar a forma, $y_{ijt}$. A formulação com as quantidades em quilogramas inteiros é a alternativa, e a comparação entre as duas está na Seção~\ref{sec:quantidades}.
 
 O estoque mínimo dos balões produzidos para estoque é calculado antes da otimização. Ele cobre uma semana de consumo médio do horizonte, o intervalo entre duas revisões do plano, acrescida da parcela de cobertura do erro de previsão (Seção~\ref{sec:carteira_previsao}), medida pelo MAPE da Equação~\eqref{eq:mape}, e é recalculado a cada execução do horizonte rolante:
 \begin{ceqn}
@@ -1021,14 +1006,15 @@ O histórico da fábrica (Seção~\ref{sec:dados_historicos}) não chega a dois 
 
 O modelo erra 15,1\% por balão, com viés de $-4{,}0$\%, contra 21,0\% e $-12{,}9$\% da previsão praticada (Tabela~\ref{tab:previsao_fabrica}). A suavização exponencial simples tem erro equivalente, 15,2\%, o que é esperado: sem sazonalidade estimável, o modelo se reduz a um nível que se atualiza a cada mês, o mesmo princípio. O ganho sobre a prática atual está sobretudo no viés, o erro que a cobertura de estoque não corrige, reduzido a menos de um terço. Esse MAPE por balão é o parâmetro do estoque mínimo da Equação~\eqref{eq:estoque_minimo}, de modo que a redução do erro se converte diretamente em menos estoque de cobertura.
 
-\section{Esforço computacional}
+\section{Planejamento da produção}
 \label{sec:resultado_esforco}
 
-Os experimentos respondem a três perguntas: se a desagregação em três níveis (Seção~\ref{sec:arquitetura}) é o que torna o problema tratável diante do modelo integrado (Seção~\ref{sec:planejamento_hierarquico}), como cada característica da instância afeta o esforço de resolução e quanto as técnicas de aceleração reduzem esse esforço em cada uma das duas abordagens.
+Os experimentos respondem a três perguntas: se a desagregação em três níveis (Seção~\ref{sec:arquitetura}) é o que torna o problema tratável diante do modelo integrado (Seção~\ref{sec:planejamento_hierarquico}), como cada característica da instância afeta o esforço de resolução e quanto as técnicas de aceleração reduzem esse esforço em cada uma das duas abordagens. Antes delas, a Seção~\ref{sec:decisoes} fixa a formulação, o \textit{solver} e a máquina com que todas as execuções são feitas.
 
-\subsection{Instâncias}
+\subsection{Instâncias e desenho dos experimentos}
+\label{sec:desenho}
 
-As seis instâncias estão na Tabela~\ref{tab:instancias}, em que pares são as combinações compatíveis de máquina e balão. A da fábrica usa os dados reais de produtividade, estoque, custo e demanda e completa de forma sintética o que a operação não registra: o \textit{mix} de cores, a carteira, as matrizes de troca, o lote mínimo e quais máquinas são de duas cores. As cinco sintéticas têm a mesma estrutura em porte crescente e são identificadas pelo tamanho dos conjuntos que dimensionam os modelos: balões $I$, SKU $K$, máquinas $J$ e semanas $T$. A I17-K48-J28-T13, por exemplo, tem os balões e as máquinas da fábrica. Todas seguem o calendário da Seção~\ref{sec:maquinas} e detalham em turnos a primeira semana.
+As seis instâncias estão na Tabela~\ref{tab:instancias}, e os seus nomes aparecem no texto em fonte própria, como \instancia{Fábrica}. A \instancia{Fábrica} é a instância real: usa os dados de produtividade, estoque, custo e demanda da operação e completa de forma sintética só o que a operação não registra, isto é, o \textit{mix} de cores, a carteira, as matrizes de troca, o lote mínimo e quais máquinas são de duas cores. As outras cinco são sintéticas, com a mesma estrutura em porte crescente, e o nome de cada uma diz o seu porte. Cada letra do nome é um conjunto da notação dos modelos, balões $I$, SKU $K$, máquinas $J$ e semanas $T$ (Seções~\ref{sec:modelo_semanal} e \ref{sec:modelo_turno}), seguida do número de elementos desse conjunto. Assim, \instancia{I17-K48-J28-T13} tem 17 balões, 48 SKU, 28 máquinas e 13 semanas de horizonte. Pela mesma regra, a \instancia{Fábrica} se chamaria I17-K79-J28-T13: a maior sintética tem os balões, as máquinas e o horizonte da fábrica, mas 48 SKU em vez de 79. Na Tabela~\ref{tab:instancias}, cada uma dessas quatro contagens é uma coluna, com o símbolo do conjunto no cabeçalho, e duas colunas trazem o que o nome não carrega: os pares, combinações compatíveis de máquina e balão, e os pedidos da carteira. Todas as instâncias seguem o calendário da Seção~\ref{sec:maquinas} e detalham em turnos a primeira semana.
 
 \begin{table}[htbp]
 \centering
@@ -1039,66 +1025,15 @@ As seis instâncias estão na Tabela~\ref{tab:instancias}, em que pares são as 
 \fonte{Elaborado pelo autor (2026).}
 \end{table}
 
-\subsection{Tamanho dos modelos}
-
-O modelo integrado decide numa só formulação o lote, a forma e a ordem das cores em todos os turnos do horizonte, com a cor indexada por posição no turno, tantas posições quanto o maior número de cores de um balão, sob os estágios lexicográficos de \eqref{eq:obj_semanal}. O seu tamanho não depende da técnica de resolução. Na fábrica com 13 semanas, ele tem 2.235.324 variáveis binárias, mais de 70 vezes a soma dos níveis semanal e operacional, e só a sua montagem exigiria, por estimativa, 29~GB de memória (Tabela~\ref{tab:tamanho_fabrica}).
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Tamanho dos modelos na instância da fábrica, com 13 semanas.}
-\label{tab:tamanho_fabrica}
-\input{dados/esforco/tabela_tamanho_fabrica.tex}
-\fonte{Elaborado pelo autor (2026).}
-\end{table}
-
-O modelo integrado cresce em proporção exata ao horizonte, de 171.948 binárias com uma semana para 2.235.324 com 13, porque cada semana acrescenta 21 turnos com todas as posições de cor. O nível operacional, ao contrário, detalha uma semana qualquer que seja o horizonte. Nas instâncias sintéticas o modelo integrado tem de 12 a 39 vezes as binárias dos dois níveis somados (Tabela~\ref{tab:tamanho_sinteticas}).
-
-\begin{table}[htbp]
-\centering
-\small
-\caption{Variáveis binárias dos modelos nas instâncias sintéticas.}
-\label{tab:tamanho_sinteticas}
-\input{dados/esforco/tabela_tamanho_sinteticas.tex}
-\fonte{Elaborado pelo autor (2026).}
-\end{table}
-
-\subsection{Técnicas de resolução}
-
-As técnicas comparadas estão no Quadro~\ref{tab:tecnicas}. A resolução direta entrega cada modelo ao resolvedor como formulado e é a referência. A resolução semana a semana só se aplica ao modelo integrado, que é resolvido uma semana por vez, a partir do estado da anterior. As três decomposições combinam \textit{relax-and-fix} (RF) \cite{pochetwolsey2006} e \textit{fix-and-optimize} (FO) \cite{helbersahling2010}: o RF resolve as binárias em blocos, com o bloco corrente inteiro, os anteriores fixados e os seguintes relaxados, e o FO reotimiza depois cada bloco com o restante fixado. O pré-processamento e as duas soluções iniciais não mudam o problema, só a busca; a solução inicial por prioridade vem de subestágios por urgência da carteira e por classe ABC de demanda. As soluções de todas as técnicas são avaliadas pela mesma função objetivo.
+O desenho parte da instância \instancia{Fábrica} e varia um fator por vez, com os demais no valor da fábrica (Quadro~\ref{tab:fatores}). Três pares de fatores são cruzados em fatoriais completos de $4 \times 4$ níveis: máquinas e demanda, cores por balão e tempos de \textit{setup}, estoque inicial e demanda. Nos fatores que retiram elementos da instância, o subconjunto de cada nível é sorteado três vezes, com cada nível contido no seguinte, e a instância \instancia{Fábrica} é resolvida com cinco sementes do \textit{solver}, o que separa o efeito do fator da variação da própria busca.
 
 \begin{quadro}[htbp]
 \small
-\caption{Técnicas de resolução comparadas.}
-\label{tab:tecnicas}
-\begin{tabularx}{\linewidth}{@{}L{5.2cm}R@{}}
-\toprule
-Técnica & Como resolve \\
-\midrule
-Resolução direta & Cada modelo vai ao resolvedor como formulado. \\
-Semana a semana & Cada semana com o estado da anterior, sem enxergar as seguintes. \\
-RF-FO por tempo & Blocos de semanas; no nível operacional, de dias. \\
-RF-FO por máquina & Blocos de máquinas, da mais carregada para a menos carregada. \\
-RF-FO por produto & Blocos de balões, em ordem decrescente de demanda. \\
-Pré-processamento & Retira as variáveis de valor forçado ou dominado. \\
-Solução inicial & Heurística gulosa constrói a partida do primeiro estágio. \\
-Solução inicial por prioridade & Subestágios por urgência e classe ABC dão a partida. \\
-\bottomrule
-\end{tabularx}
-\fonte{Elaborado pelo autor (2026).}
-\end{quadro}
-
-\subsection{Desenho dos experimentos}
-
-O desenho parte da instância da fábrica e varia um fator por vez, com os demais no valor da fábrica (Quadro~\ref{tab:fatores}). Três pares de fatores são cruzados em fatoriais completos de $4 \times 4$ níveis: máquinas e demanda, cores por balão e tempos de \textit{setup}, estoque inicial e demanda. Nos fatores que retiram elementos da instância, o subconjunto de cada nível é sorteado três vezes, com cada nível contido no seguinte, e a instância da fábrica é resolvida com cinco sementes do resolvedor, o que separa o efeito do fator da variação da própria busca.
-
-\begin{quadro}[htbp]
-\small
-\caption{Fatores do experimento, com os níveis e o valor na instância da fábrica.}
+\caption{Fatores do experimento, com os níveis e o valor na instância \instancia{Fábrica}.}
 \label{tab:fatores}
 \begin{tabularx}{\linewidth}{@{}L{6.6cm}RL{1.6cm}@{}}
 \toprule
-Fator & Níveis & Fábrica \\
+Fator & Níveis & \instancia{Fábrica} \\
 \midrule
 Máquinas ativas & 1, 2, 4, 7, 10, 14, 20, 28 & 28 \\
 Balões & 1, 2, 4, 6, 9, 12, 15, 17 & 17 \\
@@ -1116,10 +1051,146 @@ Semanas detalhadas em turnos & 1, 2 & 1 \\
 \fonte{Elaborado pelo autor (2026).}
 \end{quadro}
 
-O resolvedor é o HiGHS 1.16, de código aberto, com duas \textit{threads} e os limites de tempo da operação: 600~s no nível semanal, 300~s no operacional e a soma, 900~s, no modelo integrado. O esforço é medido pelo tempo de solução, em segundos, e pelo número de nós do \textit{branch-and-bound}.
+O \textit{solver} é o HiGHS 1.16.1, de código aberto, com duas \textit{threads} e os limites de tempo da operação: 600~s no nível semanal, 300~s no operacional e a soma, 900~s, no modelo integrado. O esforço é medido pelo tempo de solução, em segundos, e pelo número de nós do \textit{branch-and-bound}. O \textit{solver}, a formulação das quantidades e a máquina em que todas as execuções rodam foram escolhidos por um teste na instância \instancia{Fábrica}, descrito na Seção~\ref{sec:decisoes}.
 
-\subsection{Modelo integrado e desagregação em três níveis}
+As técnicas comparadas estão no Quadro~\ref{tab:tecnicas}. A resolução direta entrega cada modelo ao \textit{solver} como formulado e é a referência. A resolução semana a semana só se aplica ao modelo integrado, que é resolvido uma semana por vez, a partir do estado da anterior. As três decomposições combinam \textit{relax-and-fix} (RF) \cite{pochetwolsey2006} e \textit{fix-and-optimize} (FO) \cite{helbersahling2010}: o RF resolve as binárias em blocos, com o bloco corrente inteiro, os anteriores fixados e os seguintes relaxados, e o FO reotimiza depois cada bloco com o restante fixado. O pré-processamento e as duas soluções iniciais não mudam o problema, só a busca; a solução inicial por prioridade vem de subestágios por urgência da carteira e por classe ABC de demanda. As soluções de todas as técnicas são avaliadas pela mesma função objetivo.
+
+\begin{quadro}[htbp]
+\small
+\caption{Técnicas de resolução comparadas.}
+\label{tab:tecnicas}
+\begin{tabularx}{\linewidth}{@{}L{5.2cm}R@{}}
+\toprule
+Técnica & Como resolve \\
+\midrule
+Resolução direta & Cada modelo vai ao \textit{solver} como formulado. \\
+Semana a semana & Cada semana com o estado da anterior, sem enxergar as seguintes. \\
+RF-FO por tempo & Blocos de semanas; no nível operacional, de dias. \\
+RF-FO por máquina & Blocos de máquinas, da mais carregada para a menos carregada. \\
+RF-FO por produto & Blocos de balões, em ordem decrescente de demanda. \\
+Pré-processamento & Retira as variáveis de valor forçado ou dominado. \\
+Solução inicial & Heurística gulosa constrói a partida do primeiro estágio. \\
+Solução inicial por prioridade & Subestágios por urgência e classe ABC dão a partida. \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor (2026).}
+\end{quadro}
+
+\subsection{Decisões de modelagem e de resolução}
+\label{sec:decisoes}
+
+Uma escolha de modelagem ou de resolução só se justifica diante das alternativas que ela descarta. Este trabalho justifica cada escolha do mesmo modo: a decisão, as alternativas, o critério, fixado antes de olhar o resultado, e a evidência. A evidência é de dois tipos. Quando a escolha decorre do processo ou de uma propriedade da formulação, a evidência é o argumento, dado na seção em que a escolha aparece. Quando decorre do desempenho, é um teste controlado: a instância \instancia{Fábrica} resolvida com cada alternativa e com todo o resto fixo, de modo que a diferença medida só pode vir da decisão. O Quadro~\ref{tab:decisoes} reúne as escolhas do trabalho e onde cada uma é justificada.
+
+\begin{quadro}[htbp]
+\small
+\caption{Escolhas de modelagem e de resolução, com a alternativa descartada e onde cada escolha é justificada.}
+\label{tab:decisoes}
+\begin{tabularx}{\linewidth}{@{}L{3.1cm}L{3.3cm}L{3.3cm}R@{}}
+\toprule
+Decisão & Escolha & Alternativa & Evidência \\
+\midrule
+Níveis de decisão & Três níveis encadeados & Modelo integrado & Teste, Seção~\ref{sec:resultado_arquitetura} \\
+Vínculo entre níveis & Meta de estoque com folga & Janelas de produção fixadas & Argumento, Seção~\ref{sec:arquitetura} \\
+Prioridade das faltas & Estágios lexicográficos & Pesos num único objetivo & Argumento, Seção~\ref{sec:modelo_semanal} \\
+Produto do nível semanal & Balão & SKU & Argumento, Seção~\ref{sec:modelo_semanal} \\
+Troca de forma $z_{i'ijs}$ & Contínua em $[0,1]$ & Binária & Argumento, Seção~\ref{sec:modelo_turno} \\
+Quantidades & Contínuas, em kg & Inteiras, em kg & Teste, Tabela~\ref{tab:combinacoes} \\
+\textit{Solver} & HiGHS & SCIP e CP-SAT & Teste, Tabela~\ref{tab:combinacoes} \\
+Máquina & \texttt{c4a-standard-8} & Seis tipos do Google Cloud & Teste, Tabela~\ref{tab:desempenho_maquinas} \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelo autor (2026).}
+\end{quadro}
+
+As três últimas decisões dependem umas das outras. O CP-SAT só trabalha com inteiros e, por isso, só resolve a formulação inteira, e a máquina mais vantajosa depende de quantos núcleos o \textit{solver} aproveita. Por isso as três são testadas num único experimento, uma matriz de formulação, \textit{solver} e máquina, e não uma de cada vez. Cada uma é tratada a seguir na ordem do método: as alternativas, o critério e o resultado. O experimento é pequeno de propósito: só a instância \instancia{Fábrica}, com os valores do Quadro~\ref{tab:fatores}, cada combinação medida uma vez por semente, e as escolhas que dele saem ficam fixas em toda a bateria.
+
+O protocolo é o mesmo em todas as combinações. Cada máquina resolve a instância \instancia{Fábrica} ocupada por inteiro, como na bateria. Com o HiGHS, nas duas formulações, rodam as sementes 0 a 3, quatro execuções simultâneas de duas \textit{threads}. Com o SCIP, que não aceita semente pelo OR-Tools, rodam oito réplicas simultâneas de uma \textit{thread}. Com o CP-SAT, que usa todos os núcleos numa só execução, rodam as sementes 0 e 1, uma de cada vez, com oito \textit{workers}. O sistema é o Ubuntu 24.04, com o HiGHS 1.16.1 e o OR-Tools 9.15. São duas as medidas. A primeira é o tempo somado dos estágios resolvidos ao ótimo nos dois níveis, um trabalho fixo que mede a velocidade da combinação. A segunda vem do estágio de custo do nível semanal, $Z^{S}_{4}$ em \eqref{eq:obj_semanal}, que para no limite de tempo: os nós explorados por segundo, o \textit{gap} ao limitante e o \textit{gap} primal, a distância do custo encontrado ao melhor custo obtido em todo o teste. O custo de uma execução é o preço do núcleo-hora multiplicado pelos núcleos que a execução ocupa e pelo seu tempo total.
+
+\textbf{Quantidades contínuas ou inteiras.}
+\label{sec:quantidades}
+Na formulação da Seção~\ref{sec:modelo_semanal}, as quantidades são contínuas: $x_{ijt}$, $I_{it}$, $b_{it}$, $l_{it}$ e $g_{it}$ são reais não negativos, em quilogramas. Na formulação inteira, as mesmas variáveis são inteiras não negativas, e os dados que entram no balanço \eqref{eq:balanco} e no estoque mínimo \eqref{eq:piso_estoque}, isto é, carteira, previsão, estoque inicial e estoque mínimo, são arredondados ao quilograma mais próximo, porque uma igualdade entre inteiros com lado direito fracionário não tem solução. No nível operacional (Seção~\ref{sec:modelo_turno}), $x_{kj\ell s}$, $I_{ks}$, $b_{ks}$ e $g_{it}$ passam a inteiros do mesmo modo, a carteira, o estoque inicial e a meta $\hat{I}_{it}$ de \eqref{eq:meta_semana} são arredondados, a troca pendente $w_{js}$ passa a ser medida em minutos inteiros e $z_{i'ijs}$, inteira em $[0,1]$, torna-se binária. Restrições, objetivos e travas \eqref{eq:trava} são os mesmos nas duas formulações; a diferença entre elas é só o domínio das variáveis e o arredondamento dos dados.
+
+A formulação inteira não representa melhor a fábrica, que pesa o que produz, e a previsão, que é uma média, não tem por que ser inteira. Ela só se justificaria por desempenho, e há duas razões possíveis. A primeira seria o \textit{branch-and-cut} resolvê-la mais depressa, o que não se espera: a relaxação linear das duas formulações é a mesma, a menos do arredondamento dos dados, e as variáveis inteiras de quantidade acrescentam \textit{branching} sobre quilogramas que não mudam nenhuma decisão de preparo de forma. A segunda é real: o CP-SAT só resolve problemas inteiros, como se detalha adiante, na escolha do \textit{solver}. O critério, fixado antes do teste, é que a formulação inteira só substitui a contínua se, no mesmo \textit{solver} e na mesma máquina, resolver os estágios ao ótimo em menos tempo e chegar a um \textit{gap} primal menor no estágio de custo.
+
+A Tabela~\ref{tab:combinacoes} reúne as quatro combinações de \textit{solver} e formulação, cada uma com todas as suas execuções nas sete máquinas da Tabela~\ref{tab:maquinas}. O \textit{gap} primal é medido contra o melhor custo de todo o teste, R\$~471.609, e o arredondamento dos dados na formulação inteira, de no máximo meio quilograma por dado, muda o custo do plano numa ordem de grandeza muito menor que as diferenças da tabela.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Combinações de \textit{solver} e formulação na instância \instancia{Fábrica}: tempo dos estágios resolvidos ao ótimo nos dois níveis e qualidade no estágio de custo $Z^{S}_{4}$ do nível semanal, ao fim do limite de 600~s, em todas as execuções nas sete máquinas.}
+\label{tab:combinacoes}
+\resizebox{\linewidth}{!}{\input{dados/ambiente/tabela_combinacoes.tex}}
+\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+Com o HiGHS, a formulação inteira perde nas duas medidas do critério. O tempo dos estágios ótimos triplica, de 25,3~s para 77,7~s na mediana, e quase todo o acréscimo está nos estágios 2 e 3 do nível semanal: na máquina \texttt{c4a-standard-8}, eles passam de 1 a 2~s cada para 8 a 30~s, porque cada atendimento de carteira e de previsão travado por \eqref{eq:trava} tem agora de ser alcançado em quilogramas inteiros. No estágio de custo, o \textit{gap} primal mediano sobe de 0,44\% para 7,62\% e o \textit{gap} ao limitante, de 3,35\% para 10,99\%. O critério não é atendido, e as quantidades permanecem contínuas. A formulação inteira fica só como a que permite comparar o CP-SAT.
+
+\textbf{\textit{Solver}.}
+\label{sec:solver}
+O HiGHS resolve o problema inteiro por \textit{branch-and-cut}: \textit{presolve}, relaxação linear pelo simplex dual revisado \cite{huangfu2018}, planos de corte, heurísticas primais e \textit{branching}. O simplex dual da relaxação roda em série, e cada iteração percorre a matriz esparsa e a fatoração da base, de modo que o seu tempo depende da velocidade de um núcleo, do \textit{cache} e da latência de memória, mais do que do número de núcleos. A árvore de \textit{branch-and-bound} é explorada em paralelo desde a versão 1.15, por padrão desde a 1.16, mas a documentação do \textit{solver} registra que mais de cerca de oito \textit{threads} raramente ajudam, porque a computação é limitada pela memória \cite{highsparalelismo}. A forma eficiente de ocupar uma máquina com muitos núcleos é, então, rodar várias execuções ao mesmo tempo, cada uma com poucas \textit{threads}; a bateria usa duas \textit{threads} por execução.
+
+O OR-Tools \cite{ortools} oferece dois motores para o mesmo modelo. O SCIP 10.0 \cite{scip10} é, como o HiGHS, um \textit{branch-and-cut}, com o SoPlex na relaxação linear, e roda numa única \textit{thread} pelo OR-Tools; a comparação com ele isola a implementação, com o mesmo método. O CP-SAT é de outra natureza: combina propagação de restrições, aprendizado de cláusulas dos \textit{solvers} SAT e relaxação linear, e roda vários \textit{workers} em paralelo, cada um com uma estratégia de busca, de modo que aproveita todos os núcleos de uma máquina numa só execução \cite{ortools}. A comparação com ele isola o método.
+
+O CP-SAT só trabalha com inteiros. Diante da formulação contínua, ele converte cada variável contínua num inteiro em escala, multiplicando-a por um fator, e a conversão só é exata se os coeficientes e os dados também se tornarem inteiros nessa escala. Não é o caso aqui: a produtividade que divide a quantidade na capacidade \eqref{eq:capacidade_semanal} é fracionária, em kg/h, e a carteira e a previsão do balanço \eqref{eq:balanco} também, como descrito na Seção~\ref{sec:modelo_semanal}. A conversão aproximada muda o problema. Na instância \instancia{Fábrica}, o CP-SAT declarou ótimo, no primeiro estágio de \eqref{eq:obj_semanal}, um atraso de carteira valorado à margem de R\$~29,43, quando o HiGHS e o SCIP provam, na mesma instância, que esse ótimo é zero, isto é, que toda a carteira é atendida no prazo. Com o valor errado travado por \eqref{eq:trava}, uma das igualdades do balanço ficou com domínio vazio, e o segundo estágio foi rejeitado como modelo inválido. Por isso o CP-SAT entra na comparação só com a formulação inteira descrita acima, que ele resolve sem conversão.
+
+O critério, fixado antes do teste, é a qualidade da solução no estágio de custo com o limite de tempo da operação, medida pelo \textit{gap} primal, e, entre \textit{solvers} de qualidade equivalente, o custo por execução.
+
+Na Tabela~\ref{tab:combinacoes}, o HiGHS com quantidades contínuas tem o menor \textit{gap} primal mediano, 0,44\%, numa faixa estreita, de 0,31\% a 0,68\%, e o menor \textit{gap} ao limitante. O SCIP chega a 1,07\%, e as suas réplicas numa mesma máquina dão o mesmo plano, porque o \textit{solver} não recebe semente; no nível operacional, ele para no limite de tempo no estágio de custo, com \textit{gap} de 3,3\% a 3,4\%, que o HiGHS resolve ao ótimo em cerca de 4~s. O CP-SAT é o mais variável: encontrou o melhor plano de todo o teste numa das execuções, mas a sua mediana é 0,82\% e o seu pior caso, 1,81\%, com o \textit{gap} ao limitante mais alto entre os três. A qualidade do HiGHS é, então, a melhor na mediana e a mais estável, e o critério escolhe o HiGHS sem precisar do custo. O custo confirma a escolha: o CP-SAT ocupa os oito núcleos numa só execução, e na máquina \texttt{c4a-standard-8} uma execução custa US\$~0,0091, contra US\$~0,0023 do HiGHS com duas \textit{threads}, quatro vezes mais pelo mesmo tempo.
+
+\textbf{Máquina.}
+\label{sec:maquina}
+Cada variante da bateria tem 149 execuções de até 900~s, e a bateria inteira não cabe numa estação de trabalho sem ocupá-la por dias. Em nuvem, o tempo de máquina é comprado por núcleo-hora, e a escolha da máquina passa a ser uma decisão de custo. Ela também importa para a empresa: se o planejamento semanal rodar em nuvem, o mesmo custo se repete a cada replanejamento. A comparação entre execuções exige, por outro lado, que todas usem a mesma máquina, porque o tempo e a qualidade da solução sob limite de tempo mudam com o processador.
+
+As candidatas são sete tipos de máquina do Google Cloud, todos com oito núcleos físicos e 4~GB de memória por vCPU, que cobrem três fabricantes de processador, as arquiteturas x86 e Arm e quatro gerações (Tabela~\ref{tab:maquinas}). Os processadores são os informados pelo provedor para cada família \cite{gcpplataformas}. Em processadores com \textit{simultaneous multithreading} (SMT), duas vCPU são as duas \textit{threads} de um mesmo núcleo físico e dividem as suas unidades de execução e o seu \textit{cache}, e duas execuções nesse par se atrasariam mutuamente; as máquinas com SMT foram criadas com uma \textit{thread} por núcleo, e a comparação é feita por núcleo físico. O preço é o do modelo \textit{Spot}, em que o provedor vende capacidade ociosa com desconto e pode interromper a máquina a qualquer momento \cite{gcpspot}; como cada execução grava o seu resultado ao terminar, uma interrupção só repete as execuções em andamento. O preço \textit{Spot} muda de região para região e é revisto pelo provedor. Cada máquina rodou na região mais barata no dia do teste, o que não altera o desempenho, porque o processador de uma família é o mesmo em todas as regiões. O preço sob demanda, sem interrupção, está na mesma tabela como referência.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Máquinas candidatas, com o preço por núcleo físico em 20 de dezembro de 2026.}
+\label{tab:maquinas}
+\resizebox{\linewidth}{!}{\input{dados/ambiente/tabela_maquinas.tex}}
+\fonte{Elaborado pelo autor (2026), com preços do catálogo do Google Cloud.}
+\end{table}
+
+O critério, fixado antes do teste, é o custo de um trabalho fixo, o preço do núcleo-hora vezes o tempo dos estágios resolvidos ao ótimo, desde que a qualidade no estágio de custo não fique abaixo da das demais máquinas por mais do que a variação entre sementes numa mesma máquina.
+
+A Tabela~\ref{tab:desempenho_maquinas} compara as máquinas com o \textit{solver} e a formulação escolhidos. A qualidade não distingue as máquinas: o \textit{gap} primal mediano fica entre 0,42\% e 0,44\% em todas, e o custo semanal entre as quatro sementes de uma mesma máquina varia de R\$~473.055 a R\$~474.808, 0,37\%, mais do que entre máquinas. A velocidade distingue: a \texttt{c4d-standard-16}, de processador AMD mais recente, resolve o trabalho fixo em 19,2~s, e a \texttt{t2d-standard-8}, a mais lenta, em 28,5~s, 1,49 vez mais. Como a qualidade é a mesma, o critério decide pelo custo do trabalho fixo, e o menor é o da \texttt{c4a-standard-8}, de processador Arm Google Axion: é 1,32 vez mais lenta que a mais rápida, mas o seu núcleo-hora custa 2,9 vezes menos, e o mesmo trabalho sai 2,2 vezes mais barato. Ela é a máquina de todas as execuções deste capítulo.
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Máquinas com o HiGHS e quantidades contínuas, na instância \instancia{Fábrica}: tempo dos estágios resolvidos ao ótimo, absoluto e relativo à máquina mais rápida, desempenho no estágio de custo semanal e custo \textit{Spot} de uma execução, em ordem de custo do trabalho fixo.}
+\label{tab:desempenho_maquinas}
+\input{dados/ambiente/tabela_desempenho_maquinas.tex}
+\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+Para a empresa, uma execução completa do planejamento, nível semanal e operacional com os limites de 600~s e 300~s, dura cerca de 10~min e custa US\$~0,0023 na \texttt{c4a-standard-8} \textit{Spot}, e uma variante da bateria, com as suas 149 execuções, US\$~0,34. Sob demanda, sem risco de interrupção, a mesma variante custa US\$~2,44 nessa máquina e US\$~1,99 na \texttt{n4a-standard-8}, a de núcleo-hora sob demanda mais barato da Tabela~\ref{tab:maquinas}; para um replanejamento semanal, que não pode esperar uma máquina interrompida, esta é a escolha. Em qualquer dos casos, o custo de computação do planejamento é desprezível diante dos custos de \textit{setup} e de estoque que o plano decide. Os números valem para os preços de 20 de dezembro de 2026, na região mais barata de cada máquina nesse dia, e para a instância \instancia{Fábrica}: com uma instância maior, o tempo de cada estágio muda, mas a comparação entre máquinas, que mede a velocidade do processador no mesmo trabalho, não deve se inverter.
+
+\subsection{Desagregação em três níveis e modelo integrado}
 \label{sec:resultado_arquitetura}
+
+O modelo integrado decide numa só formulação o lote, a forma e a ordem das cores em todos os turnos do horizonte, com a cor indexada por posição no turno, tantas posições quanto o maior número de cores de um balão, sob os estágios lexicográficos de \eqref{eq:obj_semanal}. O seu tamanho não depende da técnica de resolução. Na fábrica com 13 semanas, ele tem 2.235.324 variáveis binárias, mais de 70 vezes a soma dos níveis semanal e operacional, e só a sua montagem exigiria, por estimativa, 29~GB de memória (Tabela~\ref{tab:tamanho_fabrica}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Tamanho dos modelos na instância \instancia{Fábrica}, com 13 semanas.}
+\label{tab:tamanho_fabrica}
+\input{dados/esforco/tabela_tamanho_fabrica.tex}
+\fonte{Elaborado pelo autor (2026).}
+\end{table}
+
+O modelo integrado cresce em proporção exata ao horizonte, de 171.948 binárias com uma semana para 2.235.324 com 13, porque cada semana acrescenta 21 turnos com todas as posições de cor. O nível operacional, ao contrário, detalha uma semana qualquer que seja o horizonte. Nas instâncias sintéticas o modelo integrado tem de 12 a 39 vezes as binárias dos dois níveis somados (Tabela~\ref{tab:tamanho_sinteticas}).
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Variáveis binárias dos modelos nas instâncias sintéticas.}
+\label{tab:tamanho_sinteticas}
+\input{dados/esforco/tabela_tamanho_sinteticas.tex}
+\fonte{Elaborado pelo autor (2026).}
+\end{table}
 
 [A ESCREVER: tempo, nós e qualidade da solução do modelo integrado e da desagregação em três níveis nas seis instâncias, com cada técnica do Quadro~\ref{tab:tecnicas} aplicável a cada abordagem; responde se a desagregação é o que torna o problema tratável.]
 
@@ -1128,13 +1199,13 @@ O resolvedor é o HiGHS 1.16, de código aberto, com duas \textit{threads} e os 
 \subsection{Efeito das características da instância}
 \label{sec:resultado_fatores}
 
-[A ESCREVER: variação do tempo de solução entre as cinco sementes na instância da fábrica, a faixa de ruído contra a qual se lê o efeito de cada fator.]
+[A ESCREVER: variação do tempo de solução entre as cinco sementes na instância \instancia{Fábrica}, a faixa de ruído contra a qual se lê o efeito de cada fator.]
 
 [A ESCREVER: fatores ordenados pela amplitude do esforço em cada nível, o que pesa no nível semanal e o que pesa no operacional. No semanal, que atinge o limite de tempo na maior parte das execuções, falta decidir se a medida é o tempo ou o \textit{gap} ao fim do limite.]
 
 [FIGURA A INSERIR: amplitude do esforço por fator, nos níveis semanal e operacional.]
 
-[FIGURA A INSERIR: esforço em cada nível de cada fator, com a instância da fábrica e o limite de tempo marcados.]
+[FIGURA A INSERIR: esforço em cada nível de cada fator, com a instância \instancia{Fábrica} e o limite de tempo marcados.]
 
 [A ESCREVER: interação nos três pares cruzados: máquinas e demanda, cores por balão e tempos de \textit{setup}, estoque inicial e demanda.]
 
@@ -1142,7 +1213,7 @@ O resolvedor é o HiGHS 1.16, de código aberto, com duas \textit{threads} e os 
 
 [A ESCREVER: quanto do esforço o número de variáveis binárias explica, a partir do teste que relaxa cada classe de variável.]
 
-\subsection{Técnicas de resolução na desagregação em três níveis}
+\subsection{Técnicas de resolução}
 \label{sec:resultado_tecnicas}
 
 [A ESCREVER: para cada técnica, as execuções resolvidas ao ótimo, a média geométrica do tempo, quantas vezes encontra a melhor solução e o \textit{gap} primal médio. A qualidade se compara só no nível semanal, porque cada técnica entrega ao nível operacional metas de estoque diferentes.]
