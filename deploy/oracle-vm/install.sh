@@ -15,6 +15,11 @@ for str_environment in main dev; do
     fi
 done
 
+if [ ! -x /opt/oci-cli/bin/oci ]; then
+    sudo python3 -m venv /opt/oci-cli
+    sudo /opt/oci-cli/bin/pip install --quiet oci-cli
+fi
+
 sudo cp "$str_deploy_dir/riberball@.service" /etc/systemd/system/
 sudo cp "$str_deploy_dir/riberball-idle-shutdown.service" /etc/systemd/system/
 sudo cp "$str_deploy_dir/riberball-idle-shutdown.timer" /etc/systemd/system/

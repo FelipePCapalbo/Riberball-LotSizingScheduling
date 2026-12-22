@@ -48,6 +48,7 @@ echo "$int_last_active" > "$str_state_dir/last_active"
 
 int_idle_seconds=$((int_now - int_last_active))
 if [ "$int_idle_seconds" -ge "$int_idle_limit_seconds" ]; then
-    echo "idle for ${int_idle_seconds}s, powering off"
-    systemctl poweroff
+    str_instance_id=$(curl -s -H 'Authorization: Bearer Oracle' http://169.254.169.254/opc/v2/instance/id)
+    echo "idle for ${int_idle_seconds}s, stopping instance $str_instance_id"
+    /opt/oci-cli/bin/oci compute instance action --auth instance_principal --instance-id "$str_instance_id" --action SOFTSTOP > /dev/null
 fi

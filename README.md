@@ -425,10 +425,12 @@ Sem uso, a VM fica desligada e só o frontend estático do Worker responde.
 | Interface sem backend | aparece o botão **Ligar servidor**; o Worker chama a API da Oracle e liga a VM |
 | Boot da VM | `riberball@main` e `riberball@dev` atualizam o clone (`git pull --ff-only`), rodam `app.sh` e se registram no Worker de cada ambiente em 1 a 2 minutos |
 | Uso | a cada minuto, `riberball-idle-shutdown.timer` marca a VM como ativa se houve requisição `/api/*` nos backends ou se eles usaram mais de 20 % de um núcleo |
-| 30 minutos sem atividade | a VM desliga; desligada, a Oracle cobra só o disco |
+| 30 minutos sem atividade | a VM pede à Oracle o próprio desligamento (`SOFTSTOP`); desligada, a Oracle cobra só o disco |
 
 O Worker liga a VM com um usuário técnico da Oracle (`riberball-worker`), cuja política permite só consultar e ligar
-ou desligar esta instância. As credenciais ficam como segredos nos dois Workers:
+ou desligar esta instância. A VM se desliga pela mesma API, como instance principal (dynamic group `riberball-vm`, política
+`riberball-vm-stop-itself`), sem chave guardada na máquina: desligar pelo sistema operacional deixa a instância
+`RUNNING` na Oracle, ainda cobrada. As credenciais do Worker ficam como segredos nos dois Workers:
 
 ```bash
 cd frontend/worker
