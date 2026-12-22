@@ -1,0 +1,8 @@
+maquina;regiao;spot_hora;sob_demanda_hora;data
+c4a-standard-8;europe-west4;0.0521;0.3772;2026-12-20
+n4a-standard-8;us-central1;0.0950;0.3080;2026-12-20
+t2d-standard-8;europe-southwest1;0.0584;0.3988;2026-12-20
+c2d-standard-16;us-west3;0.0786;0.8732;2026-12-20
+c3d-standard-16;australia-southeast1;0.1089;0.9080;2026-12-20
+c4d-standard-16;us-west4;0.1488;0.8514;2026-12-20
+c4-standard-16;me-west1;0.1055;0.8697;2026-12-20

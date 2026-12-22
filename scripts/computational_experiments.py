@@ -30,10 +30,10 @@ SETTINGS_OVERRIDES = {
     'working_days_per_week': 7,
     'warehouse_capacity_kg': None,
     'annual_holding_rate': 0.25,
-    'weekly_solver_name': 'GUROBI',
-    'weekly_time_limit': 300,
-    'daily_solver_name': 'GUROBI',
-    'daily_time_limit': 600,
+    'weekly_solver_name': 'HIGHS',
+    'weekly_time_limit': 600,
+    'daily_solver_name': 'HIGHS',
+    'daily_time_limit': 300,
     'threads': 2,
     'solver_seed': 0,
 }
@@ -72,6 +72,9 @@ parser.add_argument('--saida', default=DEFAULT_OUTPUT_ROOT)
 parser.add_argument('--pasta', default=None)
 parser.add_argument('--rapido', action='store_true')
 parser.add_argument('--threads', type=int, default=SETTINGS_OVERRIDES['threads'])
+parser.add_argument('--execucoes', nargs='+', default=[])
+parser.add_argument('--resolvedor', choices=['HIGHS', 'ORTOOLS', 'CPSAT'], default='HIGHS')
+parser.add_argument('--quantidades', choices=['continuas', 'inteiras'], default='continuas')
 dict_arguments = vars(parser.parse_args())
 
 str_variant = dict_arguments['variante']
@@ -95,6 +98,9 @@ dict_base_settings = dict(DEFAULT_SETTINGS)
 for str_key in SETTINGS_OVERRIDES:
     dict_base_settings[str_key] = SETTINGS_OVERRIDES[str_key]
 dict_base_settings['threads'] = dict_arguments['threads']
+dict_base_settings['weekly_solver_name'] = dict_arguments['resolvedor']
+dict_base_settings['daily_solver_name'] = dict_arguments['resolvedor']
+dict_base_settings['integer_quantities'] = dict_arguments['quantidades'] == 'inteiras'
 if bool_quick:
     dict_base_settings['weekly_time_limit'] = QUICK_TIME_LIMIT
     dict_base_settings['daily_time_limit'] = QUICK_TIME_LIMIT
@@ -147,6 +153,13 @@ if bool_quick:
             list_seen_factors.append(dict_run['changes'][0][0])
             list_quick_runs.append(dict_run)
     list_runs = list_quick_runs
+
+if len(dict_arguments['execucoes']) > 0:
+    list_selected_runs = []
+    for dict_run in list_runs:
+        if dict_run['id'] in dict_arguments['execucoes']:
+            list_selected_runs.append(dict_run)
+    list_runs = list_selected_runs
 
 dict_environment['execucoes_planejadas'] = len(list_runs)
 with open(str_environment_path, 'w', encoding='utf-8') as file_environment:

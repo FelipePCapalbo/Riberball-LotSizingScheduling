@@ -8,12 +8,11 @@ export interface EnvironmentConfig {
   solverOptions: SolverOption[];
 }
 
-const ORTOOLS_OPTION: SolverOption = { value: 'ORTOOLS', label: 'OR-Tools' };
-const GUROBI_OPTION: SolverOption = { value: 'GUROBI', label: 'Gurobi' };
+const HIGHS_OPTION: SolverOption = { value: 'HIGHS', label: 'HiGHS' };
 
 const ENVIRONMENTS: Record<string, EnvironmentConfig> = {
-  main: { name: 'main', solverOptions: [ORTOOLS_OPTION] },
-  dev: { name: 'dev', solverOptions: [ORTOOLS_OPTION, GUROBI_OPTION] },
+  main: { name: 'main', solverOptions: [HIGHS_OPTION] },
+  dev: { name: 'dev', solverOptions: [HIGHS_OPTION] },
 };
 
 export const ENVIRONMENT = ENVIRONMENTS[import.meta.env.MODE];

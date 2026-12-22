@@ -1,0 +1,1 @@
+{"status": "finished", "instance": "sb-20261220-161130-a2a8a26-1", "machine_type": "t2d-standard-8", "zone": "europe-southwest1-b", "cpu_model": "AMD EPYC 7B13", "slots": 4, "threads": 2, "jobs_run": 4, "started_at": "2026-12-20T19:12:28Z", "finished_at": "2026-12-20T19:23:22Z"}

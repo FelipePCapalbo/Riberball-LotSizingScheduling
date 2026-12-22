@@ -137,6 +137,20 @@ def build_daily_scenario(dict_instance, dict_settings, dict_weekly_result):
         if float_initial_total > float_warehouse_capacity:
             float_warehouse_capacity = float_initial_total
 
+    if dict_settings['integer_quantities']:
+        dict_rounded_orders = {}
+        for tuple_key in dict_orders_by_sku_shift:
+            dict_rounded_orders[tuple_key] = round(dict_orders_by_sku_shift[tuple_key])
+        dict_orders_by_sku_shift = dict_rounded_orders
+        dict_rounded_stock = {}
+        for str_sku in dict_initial_stock:
+            dict_rounded_stock[str_sku] = round(dict_initial_stock[str_sku])
+        dict_initial_stock = dict_rounded_stock
+        dict_rounded_target = {}
+        for tuple_key in dict_target:
+            dict_rounded_target[tuple_key] = round(dict_target[tuple_key])
+        dict_target = dict_rounded_target
+
     return {
         'shifts': list_shifts,
         'machines': list_machines,
@@ -177,6 +191,11 @@ def solve_daily_model(dict_scenario, dict_settings):
     float_holding_fraction = len(list_weeks) / (52.0 * len(list_shifts))
 
     problem = pulp.LpProblem('DailyScheduling', pulp.LpMinimize)
+    str_quantity_category = 'Continuous'
+    float_hours_per_time_unit = 1.0
+    if dict_settings['integer_quantities']:
+        str_quantity_category = 'Integer'
+        float_hours_per_time_unit = 1.0 / 60.0
 
     dict_form = {}
     dict_run = {}
@@ -192,7 +211,7 @@ def solve_daily_model(dict_scenario, dict_settings):
                         tuple_key = (str_sku, str_machine, int_side, int_shift)
                         str_label = f'{clean_name(str_sku)}_{str_machine}_{int_side}_{int_shift}'
                         dict_run[tuple_key] = pulp.LpVariable(f'yc_{str_label}', cat='Binary')
-                        dict_quantity[tuple_key] = pulp.LpVariable(f'x_{str_label}', lowBound=0)
+                        dict_quantity[tuple_key] = pulp.LpVariable(f'x_{str_label}', lowBound=0, cat=str_quantity_category)
 
     dict_previous_forms = {}
     dict_form_change = {}
@@ -213,7 +232,8 @@ def solve_daily_model(dict_scenario, dict_settings):
                 for str_to in dict_scenario['products_of_machine'][str_machine]:
                     tuple_key = (str_from, str_to, str_machine, int_shift)
                     str_label = f'{clean_name(str_from)}_{clean_name(str_to)}_{str_machine}_{int_shift}'
-                    dict_form_change[tuple_key] = pulp.LpVariable(f'z_{str_label}', lowBound=0, upBound=1)
+                    dict_form_change[tuple_key] = pulp.LpVariable(f'z_{str_label}', lowBound=0, upBound=1,
+                                                                    cat=str_quantity_category)
                     dict_form_hours[tuple_key] = dict_scenario['form_setup'][(str_from, str_to)]
 
     float_longest_form_change = 0.0
@@ -230,7 +250,8 @@ def solve_daily_model(dict_scenario, dict_settings):
     for str_machine in list_machines:
         for dict_shift in list_shifts:
             int_shift = dict_shift['index']
-            dict_pending[(str_machine, int_shift)] = pulp.LpVariable(f'w_{str_machine}_{int_shift}', lowBound=0)
+            dict_pending[(str_machine, int_shift)] = float_hours_per_time_unit * pulp.LpVariable(
+                f'w_{str_machine}_{int_shift}', lowBound=0, cat=str_quantity_category)
             list_started_terms = []
             for str_from in dict_previous_forms[(str_machine, int_shift)]:
                 for str_to in dict_scenario['products_of_machine'][str_machine]:
@@ -248,9 +269,9 @@ def solve_daily_model(dict_scenario, dict_settings):
                 for dict_shift in list_shifts:
                     int_shift = dict_shift['index']
                     dict_unknown_color[(str_machine, int_side, int_shift)] = pulp.LpVariable(
-                        f'u_{str_machine}_{int_side}_{int_shift}', lowBound=0, upBound=1)
-                    dict_entry_cleaning[(str_machine, int_side, int_shift)] = pulp.LpVariable(
-                        f'e_{str_machine}_{int_side}_{int_shift}', lowBound=0)
+                        f'u_{str_machine}_{int_side}_{int_shift}', lowBound=0, upBound=1, cat=str_quantity_category)
+                    dict_entry_cleaning[(str_machine, int_side, int_shift)] = float_hours_per_time_unit * pulp.LpVariable(
+                        f'e_{str_machine}_{int_side}_{int_shift}', lowBound=0, cat=str_quantity_category)
 
     dict_inventory = {}
     dict_backlog = {}
@@ -259,14 +280,14 @@ def solve_daily_model(dict_scenario, dict_settings):
             for dict_shift in list_shifts:
                 int_shift = dict_shift['index']
                 str_label = f'{clean_name(str_sku)}_{int_shift}'
-                dict_inventory[(str_sku, int_shift)] = pulp.LpVariable(f'I_{str_label}', lowBound=0)
-                dict_backlog[(str_sku, int_shift)] = pulp.LpVariable(f'b_{str_label}', lowBound=0)
+                dict_inventory[(str_sku, int_shift)] = pulp.LpVariable(f'I_{str_label}', lowBound=0, cat=str_quantity_category)
+                dict_backlog[(str_sku, int_shift)] = pulp.LpVariable(f'b_{str_label}', lowBound=0, cat=str_quantity_category)
 
     dict_target_slack = {}
     for str_product in list_products:
         for str_week in list_weeks:
             dict_target_slack[(str_product, str_week)] = pulp.LpVariable(
-                f'g_{clean_name(str_product)}_{clean_name(str_week)}', lowBound=0)
+                f'g_{clean_name(str_product)}_{clean_name(str_week)}', lowBound=0, cat=str_quantity_category)
 
     list_backlog_terms = []
     list_target_terms = []
@@ -463,7 +484,7 @@ def solve_daily_model(dict_scenario, dict_settings):
         for str_machine in list_machines:
             for dict_shift in list_shifts:
                 int_shift = dict_shift['index']
-                float_pending = dict_pending[(str_machine, int_shift)].varValue
+                float_pending = pulp.value(dict_pending[(str_machine, int_shift)])
                 if float_pending is None or float_pending < 1e-6:
                     float_pending = 0.0
                 dict_plan['pending'][(str_machine, int_shift)] = float_pending

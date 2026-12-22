@@ -11,13 +11,14 @@ DEFAULT_SETTINGS = {
     'working_days_per_week': 7,
     'warehouse_capacity_kg': None,
     'annual_holding_rate': 0.25,
-    'weekly_solver_name': 'ORTOOLS',
-    'weekly_time_limit': 300,
-    'daily_solver_name': 'ORTOOLS',
-    'daily_time_limit': 600,
+    'weekly_solver_name': 'HIGHS',
+    'weekly_time_limit': 600,
+    'daily_solver_name': 'HIGHS',
+    'daily_time_limit': 300,
     'threads': None,
     'solver_seed': 0,
     'solver_log_file': None,
+    'integer_quantities': False,
 }
 
 

@@ -1,18 +1,29 @@
+\colorlet{contornolimite}{black!45}%
+\pgfplotstableread{dados/esforco/tornado_base.csv}\tabelabase%
+\pgfplotstablegetelem{0}{segundos}\of\tabelabase\let\basesemanal\pgfplotsretval%
+\pgfplotstablegetelem{1}{segundos}\of\tabelabase\let\basediario\pgfplotsretval%
 \begin{tikzpicture}%
 \begin{groupplot}[
-  group style={group size=2 by 1, horizontal sep=0.6cm},
-  width=0.5\textwidth, height=7.2cm,
-  xmode=log, xmin=0.1, xmax=1000,
-  xtick={0.1,1,10,100,1000}, xticklabels={{0,1},1,10,100,1000},
-  ymin=0, ymax=1, ytick=\empty,
+  group style={group size=2 by 1, horizontal sep=0.5cm, yticklabels at=edge left},
+  width=0.48\textwidth, height=7.6cm,
+  xmode=log, xmin=0.05, xmax=1000,
+  xtick={0.1,1,10,100,1000}, xticklabels={{0,1},1,10,100,{1.000}},
+  ymin=-0.6, ymax=10.6, ytick={0,...,10},
+  yticklabels from table={dados/esforco/tornado.csv}{rotulo},
   xmajorgrids, ymajorgrids=false,
   tick label style={font=\scriptsize},
   label style={font=\scriptsize},
   xlabel={tempo de solução (s)},
 ]
-\nextgroupplot[title={Plano semanal}]
-\node[font=\scriptsize, text=contorno, align=center] at (rel axis cs:0.5,0.5) {aguardando a\\bateria completa};
-\nextgroupplot[title={Programação por turno}]
-\node[font=\scriptsize, text=contorno, align=center] at (rel axis cs:0.5,0.5) {aguardando a\\bateria completa};
+\nextgroupplot[title={Nível semanal}]
+\draw[contornolimite, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({axis cs:600,0}|-{rel axis cs:0,0}) -- ({axis cs:600,0}|-{rel axis cs:0,1});
+\addplot[draw=none, mark=none, error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={line width=5pt, corfrioa}]
+  table[x=semanal_centro, y=posicao, x error plus=semanal_mais, x error minus=semanal_menos]{dados/esforco/tornado.csv};
+\draw[correal, line width=0.9pt] ({axis cs:\basesemanal,0}|-{rel axis cs:0,0}) -- ({axis cs:\basesemanal,0}|-{rel axis cs:0,1});
+\nextgroupplot[title={Nível operacional}]
+\draw[contornolimite, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({axis cs:300,0}|-{rel axis cs:0,0}) -- ({axis cs:300,0}|-{rel axis cs:0,1});
+\addplot[draw=none, mark=none, error bars/.cd, x dir=both, x explicit, error mark=none, error bar style={line width=5pt, corproposto}]
+  table[x=diario_centro, y=posicao, x error plus=diario_mais, x error minus=diario_menos]{dados/esforco/tornado.csv};
+\draw[correal, line width=0.9pt] ({axis cs:\basediario,0}|-{rel axis cs:0,0}) -- ({axis cs:\basediario,0}|-{rel axis cs:0,1});
 \end{groupplot}%
 \end{tikzpicture}%

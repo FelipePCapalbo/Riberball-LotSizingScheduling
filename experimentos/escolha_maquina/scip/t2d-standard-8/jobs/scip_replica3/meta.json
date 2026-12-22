@@ -1,0 +1,1 @@
+{"job_id": "scip_replica3", "exit_code": 0, "wall_seconds": 925.832, "started_at": "2026-12-20T20:10:16Z", "machine_type": "t2d-standard-8", "zone": "europe-southwest1-b", "cpu_model": "AMD EPYC 7B13", "threads": 1}

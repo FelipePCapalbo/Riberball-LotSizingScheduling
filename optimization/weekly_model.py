@@ -141,6 +141,15 @@ def build_weekly_scenario(dict_instance, dict_settings):
         if float_initial_total > float_warehouse_capacity:
             float_warehouse_capacity = float_initial_total
 
+    dict_initial_inventory = dict(dict_instance['initial_inventory'])
+    if dict_settings['integer_quantities']:
+        for str_product in dict_instance['products']:
+            dict_initial_inventory[str_product] = round(dict_initial_inventory[str_product])
+            dict_stock_minimum[str_product] = round(dict_stock_minimum[str_product])
+            for timestamp_week in list_weeks:
+                dict_orders[str_product][timestamp_week] = round(dict_orders[str_product][timestamp_week])
+                dict_forecast[str_product][timestamp_week] = round(dict_forecast[str_product][timestamp_week])
+
     return {
         'weeks': list_weeks,
         'products': dict_instance['products'],
@@ -154,7 +163,7 @@ def build_weekly_scenario(dict_instance, dict_settings):
         'average_setup': dict_average_setup,
         'side_setup': dict_side_setup,
         'setup_hourly_cost': dict_instance['setup_hourly_cost'],
-        'initial_inventory': dict_instance['initial_inventory'],
+        'initial_inventory': dict_initial_inventory,
         'min_lot': dict_instance['min_lot'],
         'unit_cost': dict_instance['unit_cost'],
         'margin': dict_instance['margin'],
@@ -169,6 +178,9 @@ def solve_weekly_model(dict_scenario, dict_settings):
     float_holding_rate = float(dict_settings['annual_holding_rate'])
 
     problem = pulp.LpProblem('WeeklyPlanning', pulp.LpMinimize)
+    str_quantity_category = 'Continuous'
+    if dict_settings['integer_quantities']:
+        str_quantity_category = 'Integer'
 
     dict_production = {}
     dict_setup = {}
@@ -177,7 +189,7 @@ def solve_weekly_model(dict_scenario, dict_settings):
             for timestamp_week in list_weeks:
                 tuple_key = (str_product, str_machine, timestamp_week)
                 str_label = f'{clean_name(str_product)}_{str_machine}_{clean_name(timestamp_week.date())}'
-                dict_production[tuple_key] = pulp.LpVariable(f'x_{str_label}', lowBound=0)
+                dict_production[tuple_key] = pulp.LpVariable(f'x_{str_label}', lowBound=0, cat=str_quantity_category)
                 dict_setup[tuple_key] = pulp.LpVariable(f'y_{str_label}', cat='Binary')
 
     dict_inventory = {}
@@ -188,10 +200,10 @@ def solve_weekly_model(dict_scenario, dict_settings):
         for timestamp_week in list_weeks:
             tuple_key = (str_product, timestamp_week)
             str_label = f'{clean_name(str_product)}_{clean_name(timestamp_week.date())}'
-            dict_inventory[tuple_key] = pulp.LpVariable(f'I_{str_label}', lowBound=0)
-            dict_backlog[tuple_key] = pulp.LpVariable(f'b_{str_label}', lowBound=0)
-            dict_lost[tuple_key] = pulp.LpVariable(f'l_{str_label}', lowBound=0)
-            dict_floor_slack[tuple_key] = pulp.LpVariable(f'g_{str_label}', lowBound=0)
+            dict_inventory[tuple_key] = pulp.LpVariable(f'I_{str_label}', lowBound=0, cat=str_quantity_category)
+            dict_backlog[tuple_key] = pulp.LpVariable(f'b_{str_label}', lowBound=0, cat=str_quantity_category)
+            dict_lost[tuple_key] = pulp.LpVariable(f'l_{str_label}', lowBound=0, cat=str_quantity_category)
+            dict_floor_slack[tuple_key] = pulp.LpVariable(f'g_{str_label}', lowBound=0, cat=str_quantity_category)
 
     list_backlog_terms = []
     list_lost_terms = []

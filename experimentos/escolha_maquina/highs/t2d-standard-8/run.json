@@ -1,0 +1,62 @@
+{
+  "bucket_location": "US",
+  "families": [
+    "c2d",
+    "c3",
+    "c3d",
+    "c4",
+    "c4a",
+    "c4d",
+    "n2",
+    "n2d",
+    "n4",
+    "n4a",
+    "n4d",
+    "t2a",
+    "t2d"
+  ],
+  "machine_types": [
+    "t2d-standard-8"
+  ],
+  "regions": [],
+  "jobs": "spot-batch/maquinas_jobs.tsv",
+  "setup": "curl -LsSf https://astral.sh/uv/install.sh | sh\n$HOME/.local/bin/uv venv --python 3.12 .venv\n$HOME/.local/bin/uv pip install --python .venv/bin/python -r requirements.txt",
+  "threads_per_job": 2,
+  "memory_gib_per_job": 3,
+  "estimated_job_minutes": 12,
+  "setup_minutes": 4,
+  "max_wall_hours": 3,
+  "cost_tolerance": 0.05,
+  "max_vm_hours": 2,
+  "max_physical_cores": 32,
+  "max_attempts": 3,
+  "max_parallel_jobs": 0,
+  "disk_gib": 20,
+  "exclude_paths": [
+    "dissertacao",
+    "referencias",
+    "frontend",
+    "backend",
+    "docs"
+  ],
+  "include_paths": [],
+  "results_dir": "experimentos/nuvem",
+  "gcp_project": "riberball-lotsizing",
+  "bucket": "riberball-lotsizing-spot-batch",
+  "root_dir": "/Users/felipe/Development/Pessoal/Riberball-LotSizingScheduling",
+  "run_id": "20261220-161130-a2a8a26",
+  "commit": "a2a8a26",
+  "job_count": 4,
+  "attempts": [
+    {
+      "instance": "sb-20261220-161130-a2a8a26-1",
+      "machine_type": "t2d-standard-8",
+      "zone": "europe-southwest1-b",
+      "slots": 4,
+      "price_hour": 0.058384,
+      "created_at": "2026-12-20T19:12:02+00:00",
+      "ended_at": "2026-12-20T19:23:22Z"
+    }
+  ],
+  "estimated_compute_cost_usd": 0.012
+}

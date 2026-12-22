@@ -1,10 +1,11 @@
-\newcommand{\painelesforco}[3]{%
-  \nextgroupplot[title={#2}, xlabel={#3}]
-  \draw[corfrioa, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({rel axis cs:0,0}|-{axis cs:0,300}) -- ({rel axis cs:1,0}|-{axis cs:0,300});
-  \draw[corproposto, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({rel axis cs:0,0}|-{axis cs:0,600}) -- ({rel axis cs:1,0}|-{axis cs:0,600});
-  \addplot[serie fria a] table[x=nivel, y=semanal_segundos]{dados/esforco/ofat_#1.csv};
-  \addplot[serie proposta] table[x=nivel, y=diario_segundos]{dados/esforco/ofat_#1.csv};
-  \addplot[only marks, mark=*, mark size=2pt, correal] table[x=nivel, y=diario_segundos, restrict expr to domain={\thisrow{base}}{1:1}]{dados/esforco/ofat_#1.csv};
+\newcommand{\painelesforco}[4][]{%
+  \nextgroupplot[title={#3}, xlabel={#4}, #1]
+  \draw[corfrioa, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({rel axis cs:0,0}|-{axis cs:0,600}) -- ({rel axis cs:1,0}|-{axis cs:0,600});
+  \draw[corproposto, line width=0.5pt, dash pattern=on 2pt off 1.5pt] ({rel axis cs:0,0}|-{axis cs:0,300}) -- ({rel axis cs:1,0}|-{axis cs:0,300});
+  \addplot[serie fria a] table[x=nivel, y=semanal_segundos]{dados/esforco/ofat_#2.csv};
+  \addplot[serie proposta] table[x=nivel, y=diario_segundos]{dados/esforco/ofat_#2.csv};
+  \addplot[only marks, mark=*, mark size=2pt, correal] table[x=nivel, y=semanal_segundos, restrict expr to domain={\thisrow{base}}{1:1}]{dados/esforco/ofat_#2.csv};
+  \addplot[only marks, mark=*, mark size=2pt, correal] table[x=nivel, y=diario_segundos, restrict expr to domain={\thisrow{base}}{1:1}]{dados/esforco/ofat_#2.csv};
 }%
 \begin{tikzpicture}%
 \begin{groupplot}[
@@ -21,13 +22,18 @@
 \painelesforco{maquinas}{Máquinas ativas}{máquinas}
 \painelesforco{baloes}{Balões}{balões}
 \painelesforco{cores}{Cores por balão}{cores por balão}
-\painelesforco{flexibilidade}{Flexibilidade}{pares máquina-balão compatíveis (fração)}
+\painelesforco{flexibilidade}{Pares máquina-balão}{pares máquina-balão ($\times$ os atuais)}
 \painelesforco{demanda}{Demanda}{demanda ($\times$ a real)}
 \painelesforco{estoque}{Estoque inicial}{estoque inicial ($\times$ o real)}
 \painelesforco{capacidade}{Capacidade}{capacidade ($\times$ a real)}
 \painelesforco{setup}{Tempos de setup}{tempo de setup ($\times$ o real)}
 \painelesforco{duas_cores}{Duas cores}{máquinas de duas cores (fração)}
 \painelesforco{horizonte}{Horizonte semanal}{horizonte (semanas)}
-\painelesforco{congeladas}{Semanas detalhadas}{semanas detalhadas}
+\painelesforco[xtick={1,2}]{congeladas}{Semanas detalhadas}{semanas detalhadas}
+\nextgroupplot[hide axis, xmin=0, xmax=1, ymin=1, ymax=10, legend style={at={(0.5,0.5)}, anchor=center, font=\scriptsize, row sep=1pt}]
+\addlegendimage{serie fria a}\addlegendentry{nível semanal}
+\addlegendimage{serie proposta}\addlegendentry{nível operacional}
+\addlegendimage{only marks, mark=*, mark size=2pt, correal}\addlegendentry{instância da fábrica}
+\addlegendimage{black!60, line width=0.5pt, dash pattern=on 2pt off 1.5pt}\addlegendentry{limite de tempo}
 \end{groupplot}%
 \end{tikzpicture}%

@@ -1,0 +1,32 @@
+{
+  "variante": "formulacao",
+  "rapido": false,
+  "maquina": "sb-20261220-161130-a2a8a26-1",
+  "hostname": "sb-20261220-161130-a2a8a26-1",
+  "cpu": "AMD EPYC 7B13",
+  "nucleos": 8,
+  "memoria_gb": 31.3,
+  "sistema": "Linux-7.0.0-1021-gcp-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "pacotes": {
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "pulp": "3.3.2",
+    "ortools": "9.15.6755",
+    "highspy": "1.16.1",
+    "numba": null
+  },
+  "pasta_codigo": "/opt/spot-batch/project",
+  "branch": "",
+  "commit": "",
+  "alteracoes_nao_commitadas": "",
+  "threads": 2,
+  "limite_semanal": 600,
+  "limite_diario": 300,
+  "inicio": "2026-12-20T19:12:37",
+  "retomadas": [],
+  "pid": 1716,
+  "situacao": "concluida",
+  "execucoes_planejadas": 1,
+  "fim": "2026-12-20T19:23:03"
+}

@@ -18,8 +18,8 @@ logs/
 # Scripts de execução/build para Windows e Unix
 *.bat
 *.sh
-!/init.sh
-!/init.bat
+!/app.sh
+!/app.bat
 
 # Histórico de execuções (gerado em runtime)
 history/
@@ -73,7 +73,7 @@ frontend/app/tsconfig.tsbuildinfo
 *.acn
 *.acr
 *.alg
-# Binario do cloudflared baixado pelo init.sh / init.bat
+# Binario do cloudflared baixado pelo app.sh / app.bat
 /cloudflared
 /cloudflared.exe
 
@@ -88,3 +88,8 @@ frontend/app/tsconfig.tsbuildinfo
 experimentos/esforco_computacional/rodadas/*_rapido/
 experimentos/esforco_computacional/rodadas/*/saida.out
 experimentos/esforco_computacional/disparos/*.log
+experimentos/nuvem/
+
+dissertacao/.olcli.json
+dissertacao/.olcli-base/
+dissertacao/.olcli-diff/

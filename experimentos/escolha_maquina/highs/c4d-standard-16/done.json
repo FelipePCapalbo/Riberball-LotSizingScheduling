@@ -1,0 +1,1 @@
+{"status": "finished", "instance": "sb-20261220-153857-a2a8a26-1", "machine_type": "c4d-standard-16", "zone": "asia-south1-b", "cpu_model": "AMD EPYC 9B45", "slots": 4, "threads": 2, "jobs_run": 4, "started_at": "2026-12-20T18:40:22Z", "finished_at": "2026-12-20T18:51:11Z"}

@@ -1,0 +1,2 @@
+[1/1] base_semente3: {'baloes': 17, 'maquinas': 28, 'maquinas_duas_cores': 7, 'skus': 79, 'pares_balao_maquina': 186, 'semanas': 13, 'semanas_congeladas': 1, 'pedidos': 886}
+resultados em /opt/spot-batch/out/base_semente3/rodada
