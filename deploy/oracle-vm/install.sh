@@ -19,6 +19,8 @@ sudo cp "$str_deploy_dir/riberball@.service" /etc/systemd/system/
 sudo cp "$str_deploy_dir/riberball-idle-shutdown.service" /etc/systemd/system/
 sudo cp "$str_deploy_dir/riberball-idle-shutdown.timer" /etc/systemd/system/
 sudo cp "$str_deploy_dir/riberball_idle_shutdown.sh" /usr/local/bin/riberball_idle_shutdown.sh
+sudo mkdir -p /var/lib/riberball-idle
+date +%s | sudo tee /var/lib/riberball-idle/last_active > /dev/null
 sudo systemctl daemon-reload
 sudo systemctl enable riberball@main riberball@dev riberball-idle-shutdown.timer
 sudo systemctl restart riberball@main riberball@dev riberball-idle-shutdown.timer
