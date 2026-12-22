@@ -1,0 +1,15 @@
+[Unit]
+Description=Riberball backend (%i)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ubuntu
+WorkingDirectory=/home/ubuntu/riberball-%i
+ExecStartPre=-/usr/bin/git -C /home/ubuntu/riberball-%i pull --ff-only --quiet
+ExecStart=/bin/bash /home/ubuntu/riberball-%i/app.sh
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

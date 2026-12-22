@@ -285,6 +285,12 @@ body {
   justify-content: space-between;
 }
 
+.main-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .main-header h1 {
   font-size: 17px;
   font-weight: 600;
