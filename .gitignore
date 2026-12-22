@@ -20,6 +20,7 @@ logs/
 *.sh
 !/app.sh
 !/app.bat
+!/deploy/oracle-vm/*.sh
 
 # Histórico de execuções (gerado em runtime)
 history/

@@ -40,6 +40,10 @@ export function getBackendStatus(): Promise<BackendStatus> {
   return requestJson('/api/backend-status');
 }
 
+export function startServer(): Promise<{ server_state: string }> {
+  return requestJson('/api/server-start', { method: 'POST' });
+}
+
 export function getSnapshots(): Promise<Snapshots> {
   return requestJson('/api/snapshots');
 }

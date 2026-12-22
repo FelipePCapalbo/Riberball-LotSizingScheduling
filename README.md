@@ -34,7 +34,9 @@ backend/
     tunnel.py            — sobe/derruba o Quick Tunnel e extrai a URL pública
 frontend/
     app/    — dashboard React + Vite + TypeScript; ambientes main e dev em src/environment.ts
-    worker/ — Cloudflare Worker (serve o app, proxy /api/*, lock de conexão única); env dev no wrangler.jsonc
+    worker/ — Cloudflare Worker (serve o app, proxy /api/*, lock de conexão única, liga a VM da Oracle); env dev no wrangler.jsonc
+deploy/
+    oracle-vm/ — serviços systemd da VM da Oracle (backends main e dev, desligamento por inatividade)
 database/
     riberball.sqlite — cadastro mestre, fotografias, uploads e histórico (criado no primeiro uso, fora do git)
 data/
@@ -410,6 +412,42 @@ O Worker `dev` precisa do próprio segredo, igual ao `SHARED_SECRET` do backend 
 cd frontend/worker
 npx wrangler secret put SHARED_SECRET --env dev
 ```
+
+### Servidor sob demanda (VM da Oracle)
+
+Os dois ambientes rodam na mesma VM da Oracle Cloud (`oracle-vm`, Ampere A1, São Paulo), cada um com o seu
+clone e o seu banco: `/home/ubuntu/riberball-main` (branch `main`, porta 8000) e `/home/ubuntu/riberball-dev`
+(branch `dev`, porta 8001). Cada clone tem o próprio `backend/.env`, com o `SHARED_SECRET` do Worker do ambiente.
+Sem uso, a VM fica desligada e só o frontend estático do Worker responde.
+
+| Momento | O que acontece |
+|---|---|
+| Interface sem backend | aparece o botão **Ligar servidor**; o Worker chama a API da Oracle e liga a VM |
+| Boot da VM | `riberball@main` e `riberball@dev` atualizam o clone (`git pull --ff-only`), rodam `app.sh` e se registram no Worker de cada ambiente em 1 a 2 minutos |
+| Uso | a cada minuto, `riberball-idle-shutdown.timer` marca a VM como ativa se houve requisição `/api/*` nos backends ou se eles usaram mais de 20 % de um núcleo |
+| 30 minutos sem atividade | a VM pede à Oracle o próprio desligamento (`SOFTSTOP`); desligada, a Oracle cobra só o disco |
+
+O Worker liga a VM com um usuário técnico da Oracle (`riberball-worker`), cuja política permite só consultar e ligar
+ou desligar esta instância. A VM se desliga pela mesma API, como instance principal (dynamic group `riberball-vm`, política
+`riberball-vm-stop-itself`), sem chave guardada na máquina: desligar pelo sistema operacional deixa a instância
+`RUNNING` na Oracle, ainda cobrada. As credenciais do Worker ficam como segredos nos dois Workers:
+
+```bash
+cd frontend/worker
+npx wrangler secret bulk secrets.json            # main
+npx wrangler secret bulk secrets.json --env dev  # dev
+```
+
+com `OCI_REGION`, `OCI_TENANCY_ID`, `OCI_USER_ID`, `OCI_KEY_FINGERPRINT`, `OCI_PRIVATE_KEY` (PEM PKCS#8) e
+`OCI_INSTANCE_ID`. Sem esses segredos, o botão responde que o ambiente não liga o servidor pela interface.
+
+Instalação ou atualização dos serviços na VM, a partir de um dos clones:
+
+```bash
+bash /home/ubuntu/riberball-dev/deploy/oracle-vm/install.sh
+```
+
+Para liberar o Worker `main` para outra máquina de backend: `sudo systemctl stop riberball@main` na VM.
 
 ### Fluxo de desenvolvimento
 

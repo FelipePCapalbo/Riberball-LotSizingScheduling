@@ -89,6 +89,7 @@ export default function App() {
   const [historyRuns, setHistoryRuns] = useState<HistoryRun[]>([]);
   const [backendState, setBackendState] = useState<BackendState>('unknown');
   const [backendMachine, setBackendMachine] = useState<string | undefined>(undefined);
+  const [startingServer, setStartingServer] = useState(false);
 
   const reloadInitData = async () => {
     const snapshotList = await api.getSnapshots();
@@ -141,7 +142,7 @@ export default function App() {
               setStatusText(`Backend registrado em ${status.machine_label}, aguardando o túnel ficar pronto...`);
               setStatusTone('warn');
             } else {
-              setStatusText('Nenhum backend conectado. Rode app.sh na máquina do backend.');
+              setStatusText('Nenhum backend conectado. Clique em "Ligar servidor" ou rode app.sh na máquina do backend.');
               setStatusTone('bad');
             }
           }
@@ -185,6 +186,24 @@ export default function App() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  const handleStartServer = async () => {
+    setStartingServer(true);
+    try {
+      const outcome = await api.startServer();
+      if (outcome.server_state === 'STOPPING') {
+        setStatusText('O servidor está desligando por inatividade. Clique de novo em "Ligar servidor" em um minuto.');
+        setStatusTone('warn');
+      } else {
+        setStatusText('Ligando o servidor. Os dados carregam sozinhos quando o backend conectar, em 1 a 2 minutos.');
+        setStatusTone('warn');
+      }
+    } catch (err) {
+      setStatusText(`Erro ao ligar o servidor: ${(err as Error).message}`);
+      setStatusTone('bad');
+    }
+    setStartingServer(false);
+  };
 
   const handleSnapshotChange = async (snapshotId: number) => {
     setStatusText('Carregando fotografia...');
@@ -451,7 +470,19 @@ export default function App() {
       <main className="main-content">
         <div className="main-header">
           <h1>Planejamento de produção</h1>
-          <BackendStatusBadge state={backendState} machineLabel={backendMachine} />
+          <div className="main-header-actions">
+            {backendState === 'disconnected' && (
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary"
+                onClick={handleStartServer}
+                disabled={startingServer}
+              >
+                Ligar servidor
+              </button>
+            )}
+            <BackendStatusBadge state={backendState} machineLabel={backendMachine} />
+          </div>
         </div>
 
         {weekly ? <KpiBar items={kpiItems} /> : null}

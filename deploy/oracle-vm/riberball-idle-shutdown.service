@@ -1,0 +1,6 @@
+[Unit]
+Description=Power off the Riberball VM when both backends are idle
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /usr/local/bin/riberball_idle_shutdown.sh
